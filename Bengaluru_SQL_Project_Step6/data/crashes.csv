@@ -1,0 +1,372 @@
+year,zone,sub_division,police_station,fatal_crashes,people_killed,non_fatal_crashes,people_injured,total_crashes
+2018,East,,Cubbon Park,2,2,52,53,54
+2019,East,,Cubbon Park,5,5,46,56,51
+2020,East,,Cubbon Park,2,2,24,28,26
+2018,East,,H.Grounds,2,2,58,51,60
+2019,East,,H.Grounds,5,5,48,54,53
+2020,East,,H.Grounds,6,6,39,34,45
+2018,East,,S.S.Nagar,8,8,78,74,86
+2019,East,,S.S.Nagar,6,6,52,54,58
+2020,East,,S.S.Nagar,8,8,51,61,59
+2018,East,,U.Gate,4,4,43,40,47
+2019,East,,U.Gate,2,2,51,49,53
+2020,East,,U.Gate,4,5,29,27,33
+2018,East,,Ashokanagar,4,4,51,55,55
+2019,East,,Ashokanagar,6,6,58,55,64
+2020,East,,Ashokanagar,5,7,35,37,40
+2018,East,,W.Garden,6,6,46,44,52
+2019,East,,W.Garden,11,11,63,60,74
+2020,East,,W.Garden,3,3,34,29,37
+2018,East,,Ulsoor,12,12,69,67,81
+2019,East,,Ulsoor,14,15,88,84,102
+2020,East,,Ulsoor,14,14,37,41,51
+2018,East,,Indiranagar,11,11,63,60,74
+2019,East,,Indiranagar,14,14,94,92,108
+2020,East,,Indiranagar,9,9,40,45,49
+2018,East,,K.R.Pura,42,43,241,221,283
+2019,East,,K.R.Pura,49,50,220,230,269
+2020,East,,K.R.Pura,48,50,136,129,184
+2018,East,,F.Town,5,5,16,13,21
+2019,East,,F.Town,10,10,20,17,30
+2020,East,,F.Town,8,8,11,9,19
+2018,East,,Banasawadi,21,21,108,133,129
+2019,East,,Banasawadi,19,19,110,106,129
+2020,East,,Banasawadi,15,16,76,68,91
+2018,East,,Shivajinagar,2,2,23,23,25
+2019,East,,Shivajinagar,7,7,27,22,34
+2020,East,,Shivajinagar,1,1,14,10,15
+2018,East,,K G Halli,4,4,19,24,23
+2019,East,,K G Halli,7,7,22,21,29
+2020,East,,K G Halli,3,3,17,22,20
+2018,East,,Adugodi,3,3,47,53,50
+2019,East,,Adugodi,6,6,56,55,62
+2020,East,,Adugodi,2,2,27,30,29
+2018,East,,Madivala,18,18,64,69,82
+2019,East,,Madivala,17,18,67,65,84
+2020,East,,Madivala,11,11,34,35,45
+2018,East,,Electronic City,27,29,133,115,160
+2019,East,,Electronic City,32,33,138,122,170
+2020,East,,Electronic City,31,31,124,109,155
+2018,East,,Mico layout,6,6,58,58,64
+2019,East,,Mico layout,12,12,72,73,84
+2020,East,,Mico layout,10,10,51,42,61
+2018,East,,Airport,24,26,85,77,109
+2019,East,,Airport,16,16,68,59,84
+2020,East,,Airport,19,19,45,40,64
+2018,East,,White Field,24,24,150,164,174
+2019,East,,White Field,48,48,144,167,192
+2020,East,,White Field,21,22,92,99,113
+2018,East,,HuliMavu,30,33,106,118,136
+2019,East,,HuliMavu,15,15,108,104,123
+2020,East,,HuliMavu,16,16,64,74,80
+2018,East,,HSR Layout,17,17,83,98,100
+2019,East,,HSR Layout,25,25,81,109,106
+2020,East,,HSR Layout,15,16,60,86,75
+2018,West,,Upparpet,6,6,40,41,46
+2019,West,,Upparpet,10,10,37,37,47
+2020,West,,Upparpet,2,2,15,15,17
+2018,West,,Chickpet,10,10,44,48,54
+2019,West,,Chickpet,12,12,58,62,70
+2020,West,,Chickpet,6,6,30,28,36
+2018,West,,City Market,2,2,18,17,20
+2019,West,,City Market,3,3,17,16,20
+2020,West,,City Market,3,3,6,6,9
+2018,West,,Magadi Road,1,1,34,31,35
+2019,West,,Magadi Road,6,6,41,49,47
+2020,West,,Magadi Road,4,4,21,18,25
+2018,West,,Vijayanagar,7,7,124,110,131
+2019,West,,Vijayanagar,9,9,113,111,122
+2020,West,,Vijayanagar,8,8,84,76,92
+2018,West,,B.Pura,17,18,100,104,117
+2019,West,,B.Pura,18,18,108,101,126
+2020,West,,B.Pura,19,20,87,68,106
+2018,West,,Kamakshipalya,22,22,187,202,209
+2019,West,,Kamakshipalya,25,27,194,207,219
+2020,West,,Kamakshipalya,24,26,135,154,159
+2018,West,,Kengeri,24,25,137,198,161
+2019,West,,Kengeri,26,27,145,178,171
+2020,West,,Kengeri,22,24,64,88,86
+2018,West,,Malleswaram,5,5,96,85,101
+2019,West,,Malleswaram,7,7,83,111,90
+2020,West,,Malleswaram,8,8,37,34,45
+2018,West,,Rajajinagar,14,14,57,66,71
+2019,West,,Rajajinagar,10,10,45,51,55
+2020,West,,Rajajinagar,12,12,36,44,48
+2018,West,,Y.Pura,20,20,131,130,151
+2019,West,,Y.Pura,17,19,115,113,132
+2020,West,,Y.Pura,20,20,85,84,105
+2018,West,,Peenya,23,23,204,213,227
+2019,West,,Peenya,33,34,183,185,216
+2020,West,,Peenya,16,16,110,116,126
+2018,West,,Jalahalli,21,21,153,158,174
+2019,West,,Jalahalli,21,22,86,104,107
+2020,West,,Jalahalli,19,20,53,63,72
+2018,West,,Chamarajapet,4,4,38,38,42
+2019,West,,Chamarajapet,7,7,34,37,41
+2020,West,,Chamarajapet,6,6,23,25,29
+2018,West,,Basavanagudi,3,3,67,60,70
+2019,West,,Basavanagudi,6,6,54,56,60
+2020,West,,Basavanagudi,6,6,46,42,52
+2018,West,,Jayanagar,9,9,72,71,81
+2019,West,,Jayanagar,16,16,61,63,77
+2020,West,,Jayanagar,15,15,39,46,54
+2018,West,,Banashankari,8,8,92,83,100
+2019,West,,Banashankari,7,7,96,98,103
+2020,West,,Banashankari,12,12,55,54,67
+2018,West,,K.Swamy Lyt.,33,35,157,141,190
+2019,West,,K.Swamy Lyt.,26,28,166,168,192
+2020,West,,K.Swamy Lyt.,37,39,122,130,159
+2018,North,,RT Nagar,7,8,87,81,94
+2019,North,,RT Nagar,11,12,63,56,74
+2020,North,,RT Nagar,9,10,50,41,59
+2018,North,,Hebbala,32,33,106,113,138
+2019,North,,Hebbala,32,33,109,118,141
+2020,North,,Hebbala,28,28,81,99,109
+2018,North,,Yelahanka,46,48,175,189,221
+2019,North,,Yelahanka,44,44,216,287,260
+2020,North,,Yelahanka,40,45,155,169,195
+2018,North,,Chikjala,38,39,114,151,152
+2019,North,,Chikjala,41,44,154,191,195
+2020,North,,Chikjala,30,31,152,172,182
+2018,North,,Devanahalli,39,45,122,189,161
+2019,North,,Devanahalli,33,37,127,197,160
+2020,North,,Devanahalli,25,27,88,133,113
+2021,East,,Cubbon Park,4,4,34,35,38
+2022,East,,Cubbon Park,4,5,33,31,37
+2021,East,,H.Grounds,2,2,36,38,38
+2022,East,,H.Grounds,4,4,45,33,49
+2021,East,,S.S.Nagar,4,4,60,51,64
+2022,East,,S.S.Nagar,13,13,55,50,68
+2021,East,,U.Gate,3,3,22,26,25
+2022,East,,U.Gate,5,5,30,27,35
+2021,East,,Ashokanagar,5,5,37,48,42
+2022,East,,Ashokanagar,4,4,31,29,35
+2021,East,,W.Garden,9,9,49,55,58
+2022,East,,W.Garden,6,7,48,51,54
+2021,East,,Ulsoor,19,19,28,35,47
+2022,East,,Ulsoor,13,14,63,80,76
+2021,East,,Indiranagar,5,5,27,28,32
+2022,East,,Indiranagar,13,13,35,40,48
+2021,East,,F.Town,10,10,9,7,19
+2022,East,,F.Town,4,4,5,5,9
+2021,East,,Banasawadi,20,21,79,81,99
+2022,East,,Banasawadi,22,22,94,118,116
+2021,East,,Shivajinagar,3,3,8,5,11
+2022,East,,Shivajinagar,4,4,21,25,25
+2021,East,,K G Halli,5,5,17,18,22
+2022,East,,K G Halli,7,7,23,24,30
+2021,East,,Adugodi,2,8,17,20,19
+2022,East,,Adugodi,6,6,36,41,42
+2021,East,,Madivala,8,8,46,51,54
+2022,East,,Madivala,13,13,32,30,45
+2021,East,,Electronic City,27,30,102,116,129
+2022,East,,Electronic City,26,26,113,128,139
+2021,East,,Mico layout,9,9,61,60,70
+2022,East,,Mico layout,11,11,42,44,53
+2021,East,,HuliMavu,6,6,68,71,74
+2022,East,,HuliMavu,10,11,103,93,113
+2021,East,,HSR Layout,15,15,41,49,56
+2022,East,,HSR Layout,14,14,50,56,64
+2021,East,,K.R.Pura,17,18,47,48,64
+2022,East,,K.R.Pura,39,39,166,191,205
+2021,East,,Airport,34,35,109,113,143
+2022,East,,Airport,18,18,65,65,83
+2021,East,,White Field,24,24,67,83,91
+2022,East,,White Field,39,39,127,127,166
+2021,West,,Upparpet,4,4,17,18,21
+2022,West,,Upparpet,3,3,24,25,27
+2021,West,,Chickpet,6,6,24,21,30
+2022,West,,Chickpet,7,7,33,32,40
+2021,West,,City Market,2,2,5,4,7
+2022,West,,City Market,3,3,15,14,18
+2021,West,,Magadi Road,4,4,24,23,28
+2022,West,,Magadi Road,4,4,16,17,20
+2021,West,,Vijayanagar,8,8,86,96,94
+2022,West,,Vijayanagar,9,9,75,83,84
+2021,West,,B.Pura,21,21,100,90,121
+2022,West,,B.Pura,39,40,122,110,161
+2021,West,,Kamakshipalya,33,34,124,117,157
+2022,West,,Kamakshipalya,49,50,151,146,200
+2021,West,,Kengeri,22,24,85,82,107
+2022,West,,Kengeri,34,36,87,108,121
+2021,West,,Malleswaram,6,6,30,32,36
+2022,West,,Malleswaram,6,6,50,45,56
+2021,West,,Rajajinagar,14,14,52,58,66
+2022,West,,Rajajinagar,25,27,76,77,101
+2021,West,,Y.Pura,13,14,66,59,79
+2022,West,,Y.Pura,13,13,61,55,74
+2021,West,,Peenya,22,22,103,113,125
+2022,West,,Peenya,32,33,146,135,178
+2021,West,,Jalahalli,22,23,68,80,90
+2022,West,,Jalahalli,15,16,65,75,80
+2021,West,,Chamarajapet,6,6,22,24,28
+2022,West,,Chamarajapet,7,7,44,46,51
+2021,West,,Basavanagudi,5,5,43,31,48
+2022,West,,Basavanagudi,7,7,78,59,85
+2021,West,,Jayanagar,10,10,50,55,60
+2022,West,,Jayanagar,8,8,85,89,93
+2021,West,,Banashankari,13,13,57,58,70
+2022,West,,Banashankari,16,17,51,55,67
+2021,West,,K.Swamy Lyt.,45,48,95,129,140
+2022,West,,K.Swamy Lyt.,34,36,141,159,175
+2021,North,,RT Nagar,10,10,55,50,65
+2022,North,,RT Nagar,11,11,56,50,67
+2021,North,,Hebbala,18,18,97,99,115
+2022,North,,Hebbala,29,30,72,88,101
+2021,North,,Yelahanka,48,52,124,151,172
+2022,North,,Yelahanka,53,56,151,154,204
+2021,North,,Chikjala,32,40,157,191,189
+2022,North,,Chikjala,42,42,132,144,174
+2021,North,,Devanahalli,23,24,145,209,168
+2022,North,,Devanahalli,30,31,124,164,154
+2023,East,East,Halasooru,11,11,56,48,67
+2023,East,East,Indiranagar,12,12,73,62,85
+2023,East,East,Pulikeshinagar,4,4,23,24,27
+2023,East,East,Banasawadi,14,15,77,82,91
+2023,East,East,Shivajinagar,6,6,21,19,27
+2023,East,East,K G Halli,6,6,34,39,40
+2023,East,Whitefield,K R Puram,41,42,213,217,254
+2023,East,Whitefield,Airport,17,17,80,80,97
+2023,East,Whitefield,Whitefield,43,44,180,163,223
+2023,East,Whitefield,Mahadevapura,11,12,82,72,93
+2023,West,Central,Cubbon Park,2,2,54,41,56
+2023,West,Central,H.Grounds,6,6,50,47,56
+2023,West,Central,S.S.Nagar,8,8,39,33,47
+2023,West,Central,U.Gate,7,8,47,44,54
+2023,West,Central,Ashokanagar,6,6,32,30,38
+2023,West,Central,W.Garden,6,6,59,45,65
+2023,West,West,Upparpet,9,9,20,18,29
+2023,West,West,Chickpet,9,10,37,31,46
+2023,West,West,City Market,9,9,23,28,32
+2023,West,West,Bytarayanapura,19,19,163,125,182
+2023,West,West,Kengeri,58,59,221,237,279
+2023,West,Vijayanagar,Vijayanagar,16,16,63,66,79
+2023,West,Vijayanagar,Magadi Road,7,7,43,42,50
+2023,West,Vijayanagar,Kamakshipalya,40,41,201,202,241
+2023,North,North East,R T Nagar,8,8,74,63,82
+2023,North,North East,Hebbala,24,24,120,118,144
+2023,North,North East,Yalahanka,58,63,178,222,236
+2023,North,North East,Chikkajala,36,39,101,129,137
+2023,North,North East,Int. Aiport,59,61,173,215,232
+2023,North,North East,Hennuru,23,24,80,84,103
+2023,North,North,Malleshwaram,18,18,81,88,99
+2023,North,North,Rajajinagar,16,17,86,82,102
+2023,North,North,Yashawanthapura,21,22,85,82,106
+2023,North,North,Peenya,32,32,160,191,192
+2023,North,North,Jalahalli,28,29,74,84,102
+2023,South,South East,Adugodi,10,10,53,67,63
+2023,South,South East,Madivala,14,14,59,53,73
+2023,South,South East,Micolayout,14,14,74,71,88
+2023,South,South East,Hulimavu,16,16,92,117,108
+2023,South,South,Chamarajpet,4,4,25,22,29
+2023,South,South,Basavanagudi,3,3,99,98,102
+2023,South,South,Jayanagar,13,13,77,77,90
+2023,South,South,Banashankari,15,15,75,66,90
+2023,South,South,K S Layout,18,18,136,137,154
+2023,South,South,Thalagattapura,22,26,67,69,89
+2023,South,HSR Layout,HSR Layout,16,17,40,56,56
+2023,South,HSR Layout,Electronic City,38,39,158,171,196
+2023,South,HSR Layout,Bellanduru,9,9,34,34,43
+2024,East,East,Halasooru,12,,49,,61
+2024,East,East,Indiranagar,21,,98,,119
+2024,East,East,Pulikeshinagar,4,,14,,18
+2024,East,East,Banasawadi,6,,59,,65
+2024,East,East,Shivajinagar,4,,30,,34
+2024,East,East,K G Halli,7,,47,,54
+2024,East,Whitefield,K R Puram,34,,207,,241
+2024,East,Whitefield,Airport,22,,74,,96
+2024,East,Whitefield,Whitefield,44,,145,,189
+2024,East,Whitefield,Mahadevapura,17,,89,,106
+2024,West,Central,Cubbon Park,6,,42,,48
+2024,West,Central,H.Grounds,7,,48,,55
+2024,West,Central,S.S.Nagar,5,,48,,53
+2024,West,Central,U.Gate,6,,62,,68
+2024,West,Central,Ashokanagar,4,,31,,35
+2024,West,Central,W.Garden,6,,53,,59
+2024,West,West,Upparpet,11,,35,,46
+2024,West,West,Chickpet,8,,33,,41
+2024,West,West,City Market,11,,31,,42
+2024,West,West,Bytarayanapura,19,,127,,146
+2024,West,West,Kengeri,31,,146,,177
+2024,West,West,Jnanabharathi,22,,119,,141
+2024,West,Vijayanagar,Vijayanagar,6,,52,,58
+2024,West,Vijayanagar,Magadi Road,4,,36,,40
+2024,West,Vijayanagar,Kamakshipalya,18,,126,,144
+2024,North,North East,R T Nagar,7,,54,,61
+2024,North,North East,Hebbala,29,,148,,177
+2024,North,North East,Yalahanka,56,,186,,242
+2024,North,North East,Chikkajala,32,,108,,140
+2024,North,North East,Int. Aiport,60,,180,,240
+2024,North,North East,Hennuru,32,,95,,127
+2024,North,North,Malleshwaram,10,,56,,66
+2024,North,North,Rajajinagar,11,,88,,99
+2024,North,North,Yashawanthapura,25,,73,,98
+2024,North,North,Peenya,26,,111,,137
+2024,North,North,Jalahalli,15,,54,,69
+2024,North,North,Chikkabanavara,16,,74,,90
+2024,South,South East,Adugodi,5,,45,,50
+2024,South,South East,Madivala,21,,81,,102
+2024,South,South East,Micolayout,23,,73,,96
+2024,South,South East,Hulimavu,10,,61,,71
+2024,South,South,Chamarajpet,0,,15,,15
+2024,South,South,Basavanagudi,8,,82,,90
+2024,South,South,Jayanagar,12,,73,,85
+2024,South,South,Banashankari,11,,68,,79
+2024,South,South,K S Layout,20,,90,,110
+2024,South,South,Thalagattapura,20,,104,,124
+2024,South,HSR Layout,HSR Layout,12,,49,,61
+2024,South,HSR Layout,Electronic City,42,,136,,178
+2024,South,HSR Layout,Bellanduru,14,,43,,57
+2025,East,East,Halasooru,8,,35,,43
+2025,East,East,Indiranagar,24,,74,,98
+2025,East,East,Pulikeshinagar,10,,9,,19
+2025,East,East,Banasawadi,10,,91,,101
+2025,East,East,Shivajinagar,1,,17,,18
+2025,East,East,K G Halli,11,,37,,48
+2025,East,Whitefield,K R Puram,34,,233,,267
+2025,East,Whitefield,Airport,21,,53,,74
+2025,East,Whitefield,Whitefield,27,,68,,95
+2025,East,Whitefield,Mahadevapura,24,,105,,129
+2025,West,Central,Cubbon Park,0,,50,,50
+2025,West,Central,H.Grounds,2,,49,,51
+2025,West,Central,S.S.Nagar,4,,58,,62
+2025,West,Central,U.Gate,5,,62,,67
+2025,West,Central,Ashokanagar,14,,26,,40
+2025,West,Central,W.Garden,8,,32,,40
+2025,West,West,Upparpet,11,,36,,47
+2025,West,West,Sheshadripuram/Chickpet,3,,15,,18
+2025,West,West,City Market,3,,28,,31
+2025,West,West,Bytarayanapura,22,,124,,146
+2025,West,West,Kengeri,26,,174,,200
+2025,West,West,Chamarajpet,4,,13,,17
+2025,West,West,Jnanabharathi,18,,140,,158
+2025,West,Vijayanagar,Vijayanagar,12,,65,,77
+2025,West,Vijayanagar,Magadi Road,2,,37,,39
+2025,West,Vijayanagar,Kamakshipalya,23,,170,,193
+2025,North,North East,R T Nagar,7,,26,,33
+2025,North,North East,Hebbala,24,,140,,164
+2025,North,North East,Yalahanka,54,,203,,257
+2025,North,North East,Chikkajala,48,,166,,214
+2025,North,North East,Int. Aiport,42,,104,,146
+2025,North,North East,Hennuru,22,,66,,88
+2025,North,North,Malleshwaram,6,,52,,58
+2025,North,North,Rajajinagar,12,,79,,91
+2025,North,North,Yashawanthapura,18,,84,,102
+2025,North,North,Peenya,19,,148,,167
+2025,North,North,Jalahalli,8,,48,,56
+2025,North,North,Chikkabanavara,13,,104,,117
+2025,North,North,Kodigehalli,13,,97,,110
+2025,South,South East,Adugodi,7,,59,,66
+2025,South,South East,Madivala,15,,75,,90
+2025,South,South East,Micolayout,15,,57,,72
+2025,South,South East,Hulimavu,24,,66,,90
+2025,South,South,VV Puram,1,,18,,19
+2025,South,South,Basavanagudi,6,,76,,82
+2025,South,South,Jayanagar,11,,55,,66
+2025,South,South,Banashankari,12,,73,,85
+2025,South,South,K S Layout,9,,68,,77
+2025,South,South,Thalagattapura,28,,123,,151
+2025,South,South,JP Nagar,3,,40,,43
+2025,South,HSR Layout,HSR Layout,12,,52,,64
+2025,South,HSR Layout,Electronic City,40,,138,,178
+2025,South,HSR Layout,Bellanduru,11,,65,,76
