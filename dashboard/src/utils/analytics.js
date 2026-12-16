@@ -1,5 +1,19 @@
 import data from '../data/trafficData.json';
 
+export const DEFAULT_STATION_WEIGHTS = {
+  fatalCount: 40,
+  totalCount: 25,
+  recurrence: 20,
+  fatalRate: 15,
+};
+
+export const DEFAULT_CORRIDOR_WEIGHTS = {
+  congestion: 35,
+  speedDeficit: 25,
+  incidents: 20,
+  capRate: 20,
+};
+
 export function getCrashSummary(year, zone = 'All') {
   const currRows = data.crashes.filter(
     (r) => r.year === year && (zone === 'All' || r.zone === zone)
@@ -68,6 +82,7 @@ export function aggregateCongestion({ year = 'All', area = 'All', dayType = 'All
     const sumVol = items.reduce((a, b) => a + b.sumVol, 0);
     const sumCap = items.reduce((a, b) => a + b.sumCap, 0);
     const atCapCount = items.reduce((a, b) => a + b.atCapCount, 0);
+    const ttiAtCapCount = items.reduce((a, b) => a + (b.ttiAtCapCount || 0), 0);
     const totalIncidents = items.reduce((a, b) => a + b.totalIncidents, 0);
     return {
       observations: obs,
@@ -76,14 +91,16 @@ export function aggregateCongestion({ year = 'All', area = 'All', dayType = 'All
       avgTTI: Number((sumTTI / obs).toFixed(2)),
       avgVolume: Math.round(sumVol / obs),
       avgCapacity: Number((sumCap / obs).toFixed(1)),
+      atCapCount,
       atCapPct: Number(((100 * atCapCount) / obs).toFixed(1)),
+      ttiAtCapCount,
+      ttiAtCapPct: Number(((100 * ttiAtCapCount) / obs).toFixed(1)),
       totalIncidents,
     };
   };
 
   const summary = combine(filtered);
 
-  // Group by Area
   const areaGroups = new Map();
   filtered.forEach((s) => {
     if (!areaGroups.has(s.area)) areaGroups.set(s.area, []);
@@ -93,7 +110,6 @@ export function aggregateCongestion({ year = 'All', area = 'All', dayType = 'All
     .map(([areaName, items]) => ({ area: areaName, ...combine(items) }))
     .sort((a, b) => b.avgCongestion - a.avgCongestion);
 
-  // Group by Road
   const roadGroups = new Map();
   filtered.forEach((s) => {
     const key = `${s.area}||${s.road}`;
@@ -108,7 +124,6 @@ export function aggregateCongestion({ year = 'All', area = 'All', dayType = 'All
     }))
     .sort((a, b) => b.avgCongestion - a.avgCongestion);
 
-  // Monthly Series
   const mFiltered = data.congestionMonthlySlices.filter((s) => {
     if (year !== 'All' && s.year !== Number(year)) return false;
     if (area !== 'All' && s.area !== area) return false;
@@ -152,53 +167,60 @@ export function computeStationPriorities(weights, year = 2025, zone = 'All') {
   const recTotalMap = new Map(data.recurringTotal.map((r) => [r.station, r.appearances]));
   const recFatalMap = new Map(data.recurringFatal.map((r) => [r.station, r.appearances]));
 
-  const maxTotal = Math.max(...rows.map((r) => r.total), 1);
-  const maxFatal = Math.max(...rows.map((r) => r.fatal), 1);
-  const maxShare = Math.max(...rows.map((r) => (r.total > 0 ? (100 * r.fatal) / r.total : 0)), 1);
+  const maxTotal = Math.max(...rows.map((r) => r.total || 0), 1);
+  const maxFatal = Math.max(...rows.map((r) => r.fatal || 0), 1);
+  const maxShare = Math.max(
+    ...rows.map((r) => (r.total > 0 ? (100 * (r.fatal || 0)) / r.total : 0)),
+    1
+  );
 
   const totalW =
-    weights.fatalCount + weights.totalCount + weights.recurrence + weights.fatalRate || 1;
+    weights.fatalCount + weights.totalCount + weights.recurrence + weights.fatalRate;
 
   return rows
     .map((r) => {
-      const fatalSharePct = r.total > 0 ? (100 * r.fatal) / r.total : 0;
+      const fatal = r.fatal ?? 0;
+      const total = r.total ?? 0;
+      const fatalSharePct = total > 0 ? (100 * fatal) / total : 0;
       const recTot = recTotalMap.get(r.station) || 0;
       const recFat = recFatalMap.get(r.station) || 0;
-      const recScore = Math.min(100, ((recTot + recFat) / 6) * 100);
+      const sRec = Math.min(100, ((recTot + recFat) / 6) * 100);
 
-      const sFatal = (r.fatal / maxFatal) * 100;
-      const sTotal = (r.total / maxTotal) * 100;
+      const sFatal = (fatal / maxFatal) * 100;
+      const sTotal = (total / maxTotal) * 100;
       const sShare = (fatalSharePct / maxShare) * 100;
 
       const priorityScore =
-        (sFatal * weights.fatalCount +
-          sTotal * weights.totalCount +
-          recScore * weights.recurrence +
-          sShare * weights.fatalRate) /
-        totalW;
+        totalW > 0
+          ? (sFatal * weights.fatalCount +
+              sTotal * weights.totalCount +
+              sRec * weights.recurrence +
+              sShare * weights.fatalRate) /
+            totalW
+          : 0;
 
       let archetype = 'Balanced Monitoring';
-      let intervention = 'Routine patrol & signage verification';
+      let intervention = 'Routine patrol, signage audit & quarterly crash review';
       let kpi = 'Quarterly crash & fatal-share audit';
 
-      if (fatalSharePct >= 22 && r.fatal >= 20) {
+      if (fatalSharePct >= 22 && fatal >= 20) {
         archetype = 'High-Severity Corridor';
         intervention =
-          'Automated speed cameras, street-lighting & pedestrian refuge islands, heavy-vehicle speed calming';
+          'Speed enforcement cameras, street-lighting & pedestrian refuge audit, heavy-vehicle calming';
         kpi = 'Fatal crashes / quarter & fatal share (%) vs 3-yr baseline';
-      } else if (r.total >= 160 && recTot >= 2) {
+      } else if (total >= 160 && recTot >= 2) {
         archetype = 'Recurring Volume Hotspot';
         intervention =
-          'Junction geometry redesign, peak-hour signal phase tuning, wrong-parking tow enforcement';
+          'Junction geometry review, peak-hour signal phase tuning, curb no-parking enforcement';
         kpi = 'Total crashes / year & Top-10 recurrence exit rate';
       } else if (fatalSharePct >= 20) {
         archetype = 'Severity Outlier';
-        intervention = 'Targeted speed & drunk-driving night checks + blackspot road-safety audit';
-        kpi = 'Fatal-to-total ratio reduction (target: <16.5%)';
-      } else if (r.total >= 120) {
+        intervention = 'Targeted speed & night DUI checks + blackspot road-safety engineering audit';
+        kpi = 'Fatal crash share reduction (benchmark: <16.5%)';
+      } else if (total >= 120) {
         archetype = 'Urban Conflict Zone';
-        intervention = 'Bus-bay demarcation, pedestrian crossing synchronization, helmet/signal ANPR';
-        kpi = 'Non-fatal collision frequency & signal compliance rate';
+        intervention = 'Bus-bay demarcation, pedestrian crossing synchronization, signal & helmet ANPR';
+        kpi = 'Non-fatal collision frequency & observed compliance rate';
       }
 
       return {
@@ -206,17 +228,28 @@ export function computeStationPriorities(weights, year = 2025, zone = 'All') {
         fatalSharePct: Number(fatalSharePct.toFixed(2)),
         recTotalYrs: recTot,
         recFatalYrs: recFat,
+        components: {
+          sFatal: Number(sFatal.toFixed(1)),
+          sTotal: Number(sTotal.toFixed(1)),
+          sRec: Number(sRec.toFixed(1)),
+          sShare: Number(sShare.toFixed(1)),
+        },
         priorityScore: Number(priorityScore.toFixed(1)),
         archetype,
         intervention,
         kpi,
       };
     })
-    .sort((a, b) => b.priorityScore - a.priorityScore)
+    .sort((a, b) => b.priorityScore - a.priorityScore || a.station.localeCompare(b.station))
     .map((item, idx) => ({
       ...item,
       rank: idx + 1,
-      tier: idx < 8 || item.priorityScore >= 65 ? 'Tier 1: Critical' : idx < 18 || item.priorityScore >= 45 ? 'Tier 2: High' : 'Tier 3: Monitor',
+      tier:
+        idx < 8 || item.priorityScore >= 65
+          ? 'Tier 1: Critical'
+          : idx < 18 || item.priorityScore >= 45
+          ? 'Tier 2: High'
+          : 'Tier 3: Monitor',
     }));
 }
 
@@ -229,7 +262,7 @@ export function computeCorridorPriorities(weights, roads) {
   const maxSpeed = Math.max(...roads.map((r) => r.avgSpeed));
   const speedSpan = Math.max(maxSpeed - minSpeed, 1);
 
-  const totalW = weights.congestion + weights.speedDeficit + weights.incidents + weights.capRate || 1;
+  const totalW = weights.congestion + weights.speedDeficit + weights.incidents + weights.capRate;
 
   return roads
     .map((r) => {
@@ -239,20 +272,22 @@ export function computeCorridorPriorities(weights, roads) {
       const sCap = (r.atCapPct / maxCap) * 100;
 
       const score =
-        (sCong * weights.congestion +
-          sSpeed * weights.speedDeficit +
-          sInc * weights.incidents +
-          sCap * weights.capRate) /
-        totalW;
+        totalW > 0
+          ? (sCong * weights.congestion +
+              sSpeed * weights.speedDeficit +
+              sInc * weights.incidents +
+              sCap * weights.capRate) /
+            totalW
+          : 0;
 
-      let action = 'Maintain baseline signal timing & incident dispatch';
+      let action = 'Maintain baseline signal timing & rapid incident dispatch';
       let evalMetric = 'Mean corridor speed (km/h) & TTI trend';
       if (r.atCapPct >= 55) {
-        action = 'Deploy Adaptive Traffic Control (ATCS), curb no-parking zones & transit priority lanes';
-        evalMetric = 'Share of days below cap (<100) & speed recovery (+km/h)';
+        action = 'Evaluate Adaptive Traffic Control (ATCS), curb no-parking zones & transit priority';
+        evalMetric = 'Share of days below 100 cap & mean speed recovery (+km/h)';
       } else if (r.avgCongestion >= 75) {
-        action = 'Junction bottleneck clearance, turn-pocket optimization & dynamic diversion alerts';
-        evalMetric = 'TTI reduction toward 1.25 & incident clearance count';
+        action = 'Junction bottleneck audit, turn-pocket optimization & dynamic diversion alerts';
+        evalMetric = 'TTI trend toward 1.25 & incident clearance time';
       }
 
       return {
@@ -262,7 +297,7 @@ export function computeCorridorPriorities(weights, roads) {
         evalMetric,
       };
     })
-    .sort((a, b) => b.priorityScore - a.priorityScore)
+    .sort((a, b) => b.priorityScore - a.priorityScore || a.road.localeCompare(b.road))
     .map((item, idx) => ({
       ...item,
       rank: idx + 1,

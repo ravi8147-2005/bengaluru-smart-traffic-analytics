@@ -128,7 +128,7 @@ def build():
     crashes = []
     with open(DATA_DIR / "crashes.csv", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            lat, lng = STATION_LATLNG.get(row["police_station"], (12.9716, 77.5946))
+            lat, lng = STATION_LATLNG.get(row["police_station"], (None, None))
             crashes.append({
                 "year": int(row["year"]),
                 "zone": row["zone"],
@@ -185,6 +185,14 @@ def build():
         for rk, c in enumerate(sorted(yr_rows, key=lambda x: (-x["fatal"], x["station"]))[:10], 1):
             rec_fatal_map[c["station"]].append({"year": y, "rank": rk, "value": c["fatal"], "zone": c["zone"]})
 
+    # Full 3-year (2023-2025) crash sums per station for verified totals
+    station_3yr_total = collections.defaultdict(int)
+    station_3yr_fatal = collections.defaultdict(int)
+    for c in crashes:
+        if 2023 <= c["year"] <= 2025:
+            station_3yr_total[c["station"]] += c["total"]
+            station_3yr_fatal[c["station"]] += c["fatal"]
+
     recurring_total = [
         {
             "station": st,
@@ -193,6 +201,7 @@ def build():
             "years": [v["year"] for v in vals],
             "details": vals,
             "sumCrashes": sum(v["value"] for v in vals),
+            "full3YrTotal": station_3yr_total[st],
         }
         for st, vals in rec_total_map.items() if len(vals) >= 2
     ]
@@ -206,6 +215,7 @@ def build():
             "years": [v["year"] for v in vals],
             "details": vals,
             "sumFatal": sum(v["value"] for v in vals),
+            "full3YrFatal": station_3yr_fatal[st],
         }
         for st, vals in rec_fatal_map.items() if len(vals) >= 2
     ]
@@ -305,6 +315,7 @@ def build():
             "totalIncidents": sum(r["incidents"] for r in rows),
             "atCapCount": at_cap,
             "atCapPct": round(100.0 * at_cap / n, 1),
+            "ttiAtCapCount": tti_cap,
             "ttiAtCapPct": round(100.0 * tti_cap / n, 1),
         }
 
@@ -327,6 +338,7 @@ def build():
             "sumTTI": sum(r["tti"] for r in rows),
             "sumVol": sum(r["volume"] for r in rows),
             "sumCap": sum(r["capacity"] for r in rows),
+            "ttiAtCapCount": sum(1 for r in rows if r["tti"] == 1.5),
             **s,
         })
 

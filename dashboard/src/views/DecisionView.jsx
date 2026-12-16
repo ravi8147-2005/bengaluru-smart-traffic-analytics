@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Sliders, Download, Printer, Target, AlertTriangle, CheckSquare } from 'lucide-react';
+import { Download, Printer, RotateCcw, AlertTriangle, CheckSquare, Calculator } from 'lucide-react';
 import ChartCard from '../components/ChartCard';
 import CaveatBanner from '../components/CaveatBanner';
 import {
+  DEFAULT_CORRIDOR_WEIGHTS,
+  DEFAULT_STATION_WEIGHTS,
   aggregateCongestion,
   computeCorridorPriorities,
   computeStationPriorities,
@@ -26,19 +28,8 @@ function downloadCsv(filename, rows, headers) {
 
 export default function DecisionView({ year, zone }) {
   const [domainTab, setDomainTab] = useState('stations');
-  const [stationWeights, setStationWeights] = useState({
-    fatalCount: 40,
-    totalCount: 25,
-    recurrence: 20,
-    fatalRate: 15,
-  });
-
-  const [corridorWeights, setCorridorWeights] = useState({
-    congestion: 35,
-    speedDeficit: 25,
-    incidents: 20,
-    capRate: 20,
-  });
+  const [stationWeights, setStationWeights] = useState({ ...DEFAULT_STATION_WEIGHTS });
+  const [corridorWeights, setCorridorWeights] = useState({ ...DEFAULT_CORRIDOR_WEIGHTS });
 
   const [targetScope, setTargetScope] = useState('tier1');
   const [fatalTargetPct, setFatalTargetPct] = useState(15);
@@ -49,7 +40,10 @@ export default function DecisionView({ year, zone }) {
     [stationWeights, year, zone]
   );
 
-  const cong = useMemo(() => aggregateCongestion({ year: 'All', area: 'All', dayType: 'All' }), []);
+  const cong = useMemo(
+    () => aggregateCongestion({ year: 'All', area: 'All', dayType: 'All' }),
+    []
+  );
   const rankedCorridors = useMemo(
     () => computeCorridorPriorities(corridorWeights, cong.byRoad),
     [corridorWeights, cong.byRoad]
@@ -68,19 +62,20 @@ export default function DecisionView({ year, zone }) {
     const selNonFatal = selected.reduce((s, r) => s + r.nonFatal, 0);
     const selTotal = selected.reduce((s, r) => s + r.total, 0);
 
-    const avoidedFatal = Math.round((selFatal * fatalTargetPct) / 100);
-    const avoidedNonFatal = Math.round((selNonFatal * nonFatalTargetPct) / 100);
+    const preventedFatalCrashes = Math.round((selFatal * fatalTargetPct) / 100);
+    const preventedNonFatalCrashes = Math.round((selNonFatal * nonFatalTargetPct) / 100);
 
     return {
       stationCount: selected.length,
       selTotal,
       selFatal,
+      selNonFatal,
       citySharePct: cityTotal > 0 ? ((100 * selTotal) / cityTotal).toFixed(1) : '0.0',
       fatalShareOfCityPct: cityFatal > 0 ? ((100 * selFatal) / cityFatal).toFixed(1) : '0.0',
-      avoidedFatal,
-      avoidedNonFatal,
-      avoidedTotal: avoidedFatal + avoidedNonFatal,
-      projectedCityFatal: cityFatal - avoidedFatal,
+      preventedFatalCrashes,
+      preventedNonFatalCrashes,
+      preventedTotalCrashes: preventedFatalCrashes + preventedNonFatalCrashes,
+      projectedCityFatalCrashes: Math.max(0, cityFatal - preventedFatalCrashes),
     };
   }, [rankedStations, targetScope, fatalTargetPct, nonFatalTargetPct]);
 
@@ -88,10 +83,16 @@ export default function DecisionView({ year, zone }) {
     if (preset === 'lives') {
       setStationWeights({ fatalCount: 50, totalCount: 15, recurrence: 15, fatalRate: 20 });
     } else if (preset === 'balanced') {
-      setStationWeights({ fatalCount: 40, totalCount: 25, recurrence: 20, fatalRate: 15 });
+      setStationWeights({ ...DEFAULT_STATION_WEIGHTS });
     } else {
       setStationWeights({ fatalCount: 20, totalCount: 45, recurrence: 25, fatalRate: 10 });
     }
+  };
+
+  const resetEstimator = () => {
+    setTargetScope('tier1');
+    setFatalTargetPct(15);
+    setNonFatalTargetPct(12);
   };
 
   const handleExportStations = () => {
@@ -130,18 +131,18 @@ export default function DecisionView({ year, zone }) {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#243040] bg-[#141A23] px-5 py-4 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#243040] bg-[#141A23] px-5 py-4 text-white">
         <div>
-          <p className="text-[10.5px] font-bold uppercase tracking-widest text-[#F59E0B]">
-            Government Decision &amp; Resource Allocation System
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#F59E0B]">
+            Decision-Support Prototype • Prioritization &amp; Scenario Tool
           </p>
           <h2 className="mt-0.5 text-base font-bold sm:text-lg">
-            Prioritize Police Stations &amp; Congestion Corridors for Immediate Action
+            Prioritize Police Stations &amp; Historical Congestion Corridors
           </h2>
           <p className="mt-0.5 text-xs text-[#CBD5E1]">
-            Workflow: Data → Analysis → Insights → Priority Areas → Recommended Intervention → Impact Measurement
+            Workflow: Data → Analysis → Insights → Priority Areas → Recommended Intervention → Impact Evaluation
           </p>
         </div>
 
@@ -149,16 +150,16 @@ export default function DecisionView({ year, zone }) {
           <button
             type="button"
             onClick={domainTab === 'corridors' ? handleExportCorridors : handleExportStations}
-            className="inline-flex items-center gap-1.5 rounded border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <Download className="h-3.5 w-3.5" /> Export Action CSV
+            <Download className="h-3.5 w-3.5" /> Export Priority CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded bg-[#D97706] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#B45309]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#D97706] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#B45309] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
-            <Printer className="h-3.5 w-3.5" /> Print Govt Brief
+            <Printer className="h-3.5 w-3.5" /> Print Brief
           </button>
         </div>
       </div>
@@ -167,17 +168,17 @@ export default function DecisionView({ year, zone }) {
       <div className="no-print flex flex-wrap gap-2">
         {[
           { id: 'stations', label: `1. Police Station Safety Priority (${year})` },
-          { id: 'corridors', label: '2. Corridor Congestion Priority (16 Roads)' },
-          { id: 'framework', label: '3. Correlation Audit & Evaluation Plan' },
+          { id: 'corridors', label: '2. Historical Corridor Priority (16 Roads)' },
+          { id: 'framework', label: '3. Scoring Methodology & Evaluation Audit' },
         ].map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setDomainTab(t.id)}
-            className={`rounded border px-3.5 py-2 text-xs font-bold transition ${
+            className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B5B84] ${
               domainTab === t.id
                 ? 'border-[#141A23] bg-[#141A23] text-white'
-                : 'border-[#DFE3E8] bg-white text-[#3E4C59] hover:bg-[#F8F9FB]'
+                : 'border-[#DFE3E8] bg-white text-[#334155] hover:bg-[#F8F9FB]'
             }`}
           >
             {t.label}
@@ -188,18 +189,19 @@ export default function DecisionView({ year, zone }) {
       {domainTab === 'stations' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Weight Controls */}
             <ChartCard
               className="lg:col-span-6"
               title="Station Priority Weighting Controls"
-              subtitle="Adjust policy priorities to re-rank police stations live"
+              subtitle="Adjust policy weights to re-rank police stations live (default: 40 / 25 / 20 / 15)"
               rightSlot={
-                <div className="flex gap-1 text-[11px]">
+                <div className="flex flex-wrap gap-1 text-[11px]">
                   <button
                     type="button"
                     onClick={() => applyPreset('lives')}
                     className="rounded border border-red-200 bg-red-50 px-2 py-0.5 font-semibold text-[#B91C1C]"
                   >
-                    Save Lives
+                    Fatal Focus
                   </button>
                   <button
                     type="button"
@@ -211,14 +213,22 @@ export default function DecisionView({ year, zone }) {
                   <button
                     type="button"
                     onClick={() => applyPreset('volume')}
-                    className="rounded border border-[#CBD2D9] bg-[#F6F7F9] px-2 py-0.5 font-semibold text-[#52606D]"
+                    className="rounded border border-[#CBD2D9] bg-[#F6F7F9] px-2 py-0.5 font-semibold text-[#475569]"
                   >
                     Volume
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStationWeights({ ...DEFAULT_STATION_WEIGHTS })}
+                    title="Reset weights to default (40/25/20/15)"
+                    className="inline-flex items-center gap-1 rounded border border-[#CBD2D9] bg-white px-2 py-0.5 font-semibold text-[#334155] hover:bg-[#F8F9FB]"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset
                   </button>
                 </div>
               }
               actionTone="steel"
-              actionPoint="Use the 'Save Lives' preset when allocating highway trauma & speed-camera budgets."
+              actionPoint="Review Tab 3 ('Scoring Methodology') for the exact min-max normalization formula and missing-value rules."
             >
               <div className="space-y-3">
                 {[
@@ -229,10 +239,15 @@ export default function DecisionView({ year, zone }) {
                 ].map((item) => (
                   <div key={item.key}>
                     <div className="mb-1 flex justify-between text-xs">
-                      <span className="font-semibold text-[#323F4B]">{item.label}</span>
-                      <span className="font-mono-num font-bold text-[#141A23]">{stationWeights[item.key]}</span>
+                      <label htmlFor={`w-${item.key}`} className="font-semibold text-[#334155]">
+                        {item.label}
+                      </label>
+                      <span className="font-mono-num font-bold text-[#141A23]">
+                        {stationWeights[item.key]}
+                      </span>
                     </div>
                     <input
+                      id={`w-${item.key}`}
                       type="range"
                       min="0"
                       max="60"
@@ -248,31 +263,50 @@ export default function DecisionView({ year, zone }) {
               </div>
             </ChartCard>
 
+            {/* Illustrative Scenario Estimator */}
             <ChartCard
               className="lg:col-span-6"
-              title={`Intervention Target & Impact Estimator (${year})`}
-              subtitle={`Illustrative planning targets across ${scenarioMetrics.stationCount} priority stations (${scenarioMetrics.fatalShareOfCityPct}% of fatal crashes)`}
+              title={`Illustrative Scenario Estimator (${year})`}
+              subtitle={`Illustrative scenario — not a forecast of actual lives saved or crashes prevented.`}
               rightSlot={
-                <select
-                  value={targetScope}
-                  onChange={(e) => setTargetScope(e.target.value)}
-                  className="rounded border border-[#CBD2D9] bg-[#F8F9FB] px-2.5 py-1 text-xs font-semibold text-[#141A23]"
-                >
-                  <option value="tier1">Tier-1 Critical Stations Only</option>
-                  <option value="recurring">All 2023–25 Recurring Top-10</option>
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    aria-label="Select target station group"
+                    value={targetScope}
+                    onChange={(e) => setTargetScope(e.target.value)}
+                    className="rounded-lg border border-[#CBD2D9] bg-[#F8F9FB] px-2 py-1 text-xs font-semibold text-[#141A23]"
+                  >
+                    <option value="tier1">Tier-1 Critical Stations</option>
+                    <option value="recurring">2023–25 Recurring Top-10</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={resetEstimator}
+                    title="Reset estimator assumptions"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#CBD2D9] bg-white px-2 py-1 text-xs font-semibold text-[#334155] hover:bg-[#F8F9FB]"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset
+                  </button>
+                </div>
               }
               actionTone="green"
-              actionPoint="Concentrating resources on just the top Tier-1 stations addresses the largest share of fatal incidents per rupee spent."
+              actionPoint="Measures crash incidents only (not person-level fatalities). Non-negative clamp prevents projected crashes below zero."
             >
               <div className="space-y-3">
+                <p className="rounded-lg border border-[#F3D9A4] bg-[#FFFBEB] px-3 py-1.5 text-[11px] text-[#78350F]">
+                  <strong>Illustrative Scenario — Not a Forecast of Actual Lives Saved or Crashes Prevented:</strong> Applies your assumed {fatalTargetPct}% fatal / {nonFatalTargetPct}% non-fatal target rates across{' '}
+                  {scenarioMetrics.stationCount} stations ({scenarioMetrics.fatalShareOfCityPct}% of fatal crashes in slice).
+                </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <div className="mb-1 flex justify-between text-xs">
-                      <span className="font-semibold text-[#323F4B]">Target Fatal Reduction</span>
+                      <label htmlFor="est-fatal" className="font-semibold text-[#334155]">
+                        Assumed Fatal Crash Reduction
+                      </label>
                       <span className="font-mono-num font-bold text-[#B91C1C]">{fatalTargetPct}%</span>
                     </div>
                     <input
+                      id="est-fatal"
                       type="range"
                       min="5"
                       max="40"
@@ -284,10 +318,13 @@ export default function DecisionView({ year, zone }) {
                   </div>
                   <div>
                     <div className="mb-1 flex justify-between text-xs">
-                      <span className="font-semibold text-[#323F4B]">Target Non-Fatal Reduction</span>
+                      <label htmlFor="est-nonfatal" className="font-semibold text-[#334155]">
+                        Assumed Non-Fatal Reduction
+                      </label>
                       <span className="font-mono-num font-bold text-[#2B5B84]">{nonFatalTargetPct}%</span>
                     </div>
                     <input
+                      id="est-nonfatal"
                       type="range"
                       min="5"
                       max="40"
@@ -299,42 +336,53 @@ export default function DecisionView({ year, zone }) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5 pt-1">
-                  <div className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-2.5">
-                    <p className="text-[10px] font-bold uppercase text-[#B91C1C]">Fatalities Avoided</p>
-                    <p className="font-mono-num text-xl font-bold text-[#141A23]">
-                      -{formatIN(scenarioMetrics.avoidedFatal)}
+                <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-3">
+                  <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-2.5">
+                    <p className="text-[10px] font-bold uppercase text-[#B91C1C]">
+                      Estimated Fatal Crashes Prevented
                     </p>
-                    <p className="text-[10px] text-[#7B8794]">of {formatIN(scenarioMetrics.selFatal)} target base</p>
+                    <p className="font-mono-num text-xl font-bold text-[#141A23]">
+                      -{formatIN(scenarioMetrics.preventedFatalCrashes)}
+                    </p>
+                    <p className="text-[10px] text-[#64748B]">
+                      of {formatIN(scenarioMetrics.selFatal)} fatal crashes in group
+                    </p>
                   </div>
-                  <div className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-2.5">
-                    <p className="text-[10px] font-bold uppercase text-[#2B5B84]">Crashes Avoided</p>
-                    <p className="font-mono-num text-xl font-bold text-[#141A23]">
-                      -{formatIN(scenarioMetrics.avoidedTotal)}
+                  <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-2.5">
+                    <p className="text-[10px] font-bold uppercase text-[#2B5B84]">
+                      Estimated Non-Fatal Crashes Prevented
                     </p>
-                    <p className="text-[10px] text-[#7B8794]">of {formatIN(scenarioMetrics.selTotal)} target base</p>
+                    <p className="font-mono-num text-xl font-bold text-[#141A23]">
+                      -{formatIN(scenarioMetrics.preventedNonFatalCrashes)}
+                    </p>
+                    <p className="text-[10px] text-[#64748B]">
+                      of {formatIN(scenarioMetrics.selNonFatal)} non-fatal in group
+                    </p>
                   </div>
-                  <div className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-2.5">
-                    <p className="text-[10px] font-bold uppercase text-[#15803D]">Projected Fatal</p>
-                    <p className="font-mono-num text-xl font-bold text-[#141A23]">
-                      {formatIN(scenarioMetrics.projectedCityFatal)}
+                  <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-2.5">
+                    <p className="text-[10px] font-bold uppercase text-[#15803D]">
+                      Illustrative Remaining Fatal Crashes
                     </p>
-                    <p className="text-[10px] text-[#7B8794]">Planning benchmark</p>
+                    <p className="font-mono-num text-xl font-bold text-[#141A23]">
+                      {formatIN(scenarioMetrics.projectedCityFatalCrashes)}
+                    </p>
+                    <p className="text-[10px] text-[#64748B]">Scenario benchmark only</p>
                   </div>
                 </div>
               </div>
             </ChartCard>
           </div>
 
+          {/* Prioritized Station Matrix */}
           <ChartCard
             title={`Prioritized Station Action Matrix (${year} • ${rankedStations.length} Stations)`}
-            subtitle="Ranks each police station by weighted score with matched intervention and evaluation KPI"
+            subtitle="Ranks stations by normalized weighted score; paired with archetype, intervention & evaluation KPI"
             actionTone="red"
-            actionPoint="Assign Tier-1 stations immediately to joint Traffic Police + BBMP Road Engineering blackspot task forces."
+            actionPoint="Begin site-level FIR geocoding and road-safety audits on Tier-1 Critical stations before deploying physical works."
           >
-            <div className="max-h-[400px] overflow-auto">
+            <div className="max-h-[420px] overflow-auto">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-[#F4F5F7] text-[10.5px] font-bold uppercase tracking-wider text-[#52606D]">
+                <thead className="sticky top-0 bg-[#F4F5F7] text-[10.5px] font-bold uppercase tracking-wider text-[#475569]">
                   <tr>
                     <th className="px-3 py-2">Rank</th>
                     <th className="px-3 py-2">Tier</th>
@@ -349,9 +397,9 @@ export default function DecisionView({ year, zone }) {
                 </thead>
                 <tbody className="divide-y divide-[#EEF0F3]">
                   {rankedStations.map((r) => (
-                    <tr key={r.station} className="hover:bg-[#F8FAFC] align-top">
-                      <td className="px-3 py-2 font-mono-num font-bold text-[#52606D]">#{r.rank}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                    <tr key={r.station} className="align-top hover:bg-[#F8FAFC]">
+                      <td className="px-3 py-2.5 font-mono-num font-bold text-[#475569]">#{r.rank}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10.5px] font-bold ${
                             r.tier.startsWith('Tier 1')
@@ -364,22 +412,31 @@ export default function DecisionView({ year, zone }) {
                           {r.tier}
                         </span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2.5">
                         <div className="font-bold text-[#141A23]">{r.station}</div>
-                        <div className="text-[10.5px] text-[#616E7C]">
+                        <div className="text-[10.5px] text-[#64748B]">
                           {r.zone} Zone
-                          {r.recTotalYrs > 0 || r.recFatalYrs > 0 ? ` • Top-10 (${r.recTotalYrs}T/${r.recFatalYrs}F)` : ''}
+                          {r.recTotalYrs > 0 || r.recFatalYrs > 0
+                            ? ` • Top-10 (${r.recTotalYrs}T/${r.recFatalYrs}F)`
+                            : ''}
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-right font-mono-num font-bold text-[#2B5B84]">{r.priorityScore}</td>
-                      <td className="px-3 py-2 text-right font-mono-num">{formatIN(r.total)}</td>
-                      <td className="px-3 py-2 text-right font-mono-num">
-                        <span className="font-bold text-[#B91C1C]">{formatIN(r.fatal)}</span>{' '}
-                        <span className="text-[10.5px] text-[#7B8794]">({r.fatalSharePct}%)</span>
+                      <td
+                        className="px-3 py-2.5 text-right font-mono-num font-bold text-[#2B5B84]"
+                        title={`Normalized inputs — Fatal:${r.components.sFatal}, Total:${r.components.sTotal}, Recurrence:${r.components.sRec}, Share:${r.components.sShare}`}
+                      >
+                        {r.priorityScore}
                       </td>
-                      <td className="px-3 py-2 font-semibold text-[#141A23] whitespace-nowrap">{r.archetype}</td>
-                      <td className="px-3 py-2 text-[#323F4B] max-w-xs">{r.intervention}</td>
-                      <td className="px-3 py-2 text-[#616E7C] max-w-xs">{r.kpi}</td>
+                      <td className="px-3 py-2.5 text-right font-mono-num">{formatIN(r.total)}</td>
+                      <td className="px-3 py-2.5 text-right font-mono-num">
+                        <span className="font-bold text-[#B91C1C]">{formatIN(r.fatal)}</span>{' '}
+                        <span className="text-[10.5px] text-[#64748B]">({r.fatalSharePct}%)</span>
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap font-semibold text-[#141A23]">
+                        {r.archetype}
+                      </td>
+                      <td className="max-w-xs px-3 py-2.5 text-[#334155]">{r.intervention}</td>
+                      <td className="max-w-xs px-3 py-2.5 text-[#475569]">{r.kpi}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -391,15 +448,24 @@ export default function DecisionView({ year, zone }) {
 
       {domainTab === 'corridors' && (
         <div className="space-y-4">
-          <CaveatBanner title="Spatial Integrity Rule" tone="info">
-            Corridor priorities operate strictly on the <strong>16 monitored congestion roads</strong> (2022–Aug 2024) and are kept separate from police-station crash counts.
+          <CaveatBanner title="Spatial Separation &amp; Historical Period" tone="info">
+            Corridor priorities operate strictly on the <strong>16 historical congestion roads</strong> (Jan 2022–Aug 9, 2024; global Year/Zone filters do not apply) and are kept separate from police-station crash counts.
           </CaveatBanner>
 
           <ChartCard
             title="Corridor Congestion Weighting Sliders"
-            subtitle="Tune weights between congestion index, speed drop, incidents, and cap saturation"
+            subtitle="Default weights: 35 / 25 / 20 / 20"
+            rightSlot={
+              <button
+                type="button"
+                onClick={() => setCorridorWeights({ ...DEFAULT_CORRIDOR_WEIGHTS })}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#CBD2D9] bg-white px-2.5 py-1 text-xs font-semibold text-[#334155] hover:bg-[#F8F9FB]"
+              >
+                <RotateCcw className="h-3 w-3" /> Reset Defaults
+              </button>
+            }
             actionTone="amber"
-            actionPoint="Raise 'Ceiling Cap Saturation' weight to isolate corridors stuck at 100 index most days of the year."
+            actionPoint="Increase 'Cap Saturation (%)' weight to spotlight corridors hitting 100 congestion index most frequently."
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -410,10 +476,13 @@ export default function DecisionView({ year, zone }) {
               ].map((w) => (
                 <div key={w.key}>
                   <div className="mb-1 flex justify-between text-xs">
-                    <span className="font-semibold text-[#323F4B]">{w.label}</span>
+                    <label htmlFor={`cw-${w.key}`} className="font-semibold text-[#334155]">
+                      {w.label}
+                    </label>
                     <span className="font-mono-num font-bold text-[#141A23]">{corridorWeights[w.key]}</span>
                   </div>
                   <input
+                    id={`cw-${w.key}`}
                     type="range"
                     min="0"
                     max="60"
@@ -431,13 +500,13 @@ export default function DecisionView({ year, zone }) {
 
           <ChartCard
             title="16 Corridors Intervention Priority Matrix"
-            subtitle="Actionable traffic-flow controls & measurable relief metrics"
+            subtitle="Descriptive ranking across historical Jan 2022–Aug 2024 observations"
             actionTone="red"
-            actionPoint="Roll out Adaptive Signals (ATCS) & curb clearance first on Tier-1 Saturated corridors (Koramangala & M.G. Road)."
+            actionPoint="Pair any signal/curb intervention on Tier-1 Saturated corridors with hourly before-vs-after travel-time validation."
           >
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F4F5F7] text-[10.5px] font-bold uppercase tracking-wider text-[#52606D]">
+                <thead className="bg-[#F4F5F7] text-[10.5px] font-bold uppercase tracking-wider text-[#475569]">
                   <tr>
                     <th className="px-3 py-2">Rank</th>
                     <th className="px-3 py-2">Tier</th>
@@ -447,14 +516,14 @@ export default function DecisionView({ year, zone }) {
                     <th className="px-3 py-2 text-right">Cap %</th>
                     <th className="px-3 py-2 text-right">Avg Speed</th>
                     <th className="px-3 py-2">Recommended Action</th>
-                    <th className="px-3 py-2">Success Metric</th>
+                    <th className="px-3 py-2">Evaluation Metric</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EEF0F3]">
                   {rankedCorridors.map((r) => (
-                    <tr key={`${r.area}-${r.road}`} className="hover:bg-[#F8FAFC] align-top">
-                      <td className="px-3 py-2 font-mono-num font-bold text-[#52606D]">#{r.rank}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                    <tr key={`${r.area}-${r.road}`} className="align-top hover:bg-[#F8FAFC]">
+                      <td className="px-3 py-2.5 font-mono-num font-bold text-[#475569]">#{r.rank}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10.5px] font-bold ${
                             r.tier.startsWith('Tier 1')
@@ -467,16 +536,18 @@ export default function DecisionView({ year, zone }) {
                           {r.tier}
                         </span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="px-3 py-2.5">
                         <div className="font-bold text-[#141A23]">{r.road}</div>
-                        <div className="text-[10.5px] text-[#616E7C]">{r.area}</div>
+                        <div className="text-[10.5px] text-[#64748B]">{r.area}</div>
                       </td>
-                      <td className="px-3 py-2 text-right font-mono-num font-bold text-[#D97706]">{r.priorityScore}</td>
-                      <td className="px-3 py-2 text-right font-mono-num font-semibold">{r.avgCongestion}</td>
-                      <td className="px-3 py-2 text-right font-mono-num">{r.atCapPct}%</td>
-                      <td className="px-3 py-2 text-right font-mono-num">{r.avgSpeed} km/h</td>
-                      <td className="px-3 py-2 text-[#323F4B] max-w-xs">{r.action}</td>
-                      <td className="px-3 py-2 text-[#616E7C] max-w-xs">{r.evalMetric}</td>
+                      <td className="px-3 py-2.5 text-right font-mono-num font-bold text-[#D97706]">
+                        {r.priorityScore}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono-num font-semibold">{r.avgCongestion}</td>
+                      <td className="px-3 py-2.5 text-right font-mono-num">{r.atCapPct}%</td>
+                      <td className="px-3 py-2.5 text-right font-mono-num">{r.avgSpeed} km/h</td>
+                      <td className="max-w-xs px-3 py-2.5 text-[#334155]">{r.action}</td>
+                      <td className="max-w-xs px-3 py-2.5 text-[#475569]">{r.evalMetric}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -487,62 +558,110 @@ export default function DecisionView({ year, zone }) {
       )}
 
       {domainTab === 'framework' && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="space-y-4">
+          {/* Detailed Priority Scoring Methodology */}
           <ChartCard
-            title="Correlation vs Causation &amp; Data Limitations"
-            subtitle="Analytical safeguards from the project SQL &amp; methodology review"
-            actionTone="amber"
-            actionPoint="Never evaluate policy success on raw unadjusted totals when station coverage or camera uptime changes."
+            title="Priority Scoring Methodology (Transparent Specification)"
+            subtitle="Exact variables, normalization, weighting formula, missing-value handling, and tier thresholds"
+            rightSlot={<Calculator className="h-4 w-4 text-[#2B5B84]" />}
+            actionTone="steel"
+            actionPoint="Scores support relative screening within the selected slice; always validate with site audits and exposure data."
           >
-            <ul className="space-y-2.5 text-xs text-[#323F4B] leading-relaxed">
-              <li className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <strong>Station Coverage Drift (2018–2025):</strong> Reporting expanded from 44 stations (2018–22) to 48 (2023), 50 (2024), and 53 (2025). Apparent growth partly reflects added stations.
-              </li>
-              <li className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <strong>Fatal Crashes vs People Killed:</strong> Kept distinct. Station-level <code>people_killed</code> and <code>people_injured</code> are NULL in 2024–2025 files.
-              </li>
-              <li className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <strong>Enforcement Counts ≠ Behavior Rate:</strong> High helmet or parking challan volumes reflect enforcement effort and camera density, not standalone proof of rising violations.
-              </li>
-              <li className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <strong>Congestion Capping &amp; Partial 2024:</strong> Readings cap at <code>100</code> index and <code>1.5</code> TTI, and 2024 ends Aug 9 with no hourly breakdown.
-              </li>
-            </ul>
-          </ChartCard>
-
-          <ChartCard
-            title="Before-vs-After Impact Measurement Plan"
-            subtitle="How government agencies should measure whether interventions work"
-            actionTone="green"
-            actionPoint="Establish a 90-day baseline before every signal or blackspot intervention and compare against untreated control corridors."
-          >
-            <div className="space-y-2.5 text-xs text-[#323F4B] leading-relaxed">
-              <div className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <p className="font-bold text-[#141A23]">1. Outer Ring &amp; Highway Fatal Corridors</p>
+            <div className="grid grid-cols-1 gap-3 text-xs leading-relaxed text-[#334155] md:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                <p className="font-bold text-[#141A23]">1. Input Variables (Stations)</p>
+                <ul className="mt-1 space-y-1">
+                  <li>• <strong>F</strong>: Fatal crash count in selected year</li>
+                  <li>• <strong>T</strong>: Total crash count in selected year</li>
+                  <li>• <strong>R</strong>: Top-10 appearances in 2023–25 (Total + Fatal, max 6)</li>
+                  <li>• <strong>S</strong>: Fatal share (%) = 100 × Fatal / Total</li>
+                </ul>
+              </div>
+              <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                <p className="font-bold text-[#141A23]">2. Min-Max Normalization (0–100)</p>
                 <p className="mt-1">
-                  <strong>Targets:</strong> Yalahanka, Int. Airport, Chikkajala, Electronic City, K R Puram (all 3/3 yrs Fatal Top-10).
-                  <br />
-                  <strong>KPI:</strong> Quarterly fatal-to-total ratio &amp; nighttime crash trend vs untreated control stations.
+                  Each metric is scaled relative to the slice maximum: <code>X_norm = 100 × X / max(X)</code> (guarded against zero max). Recurrence scales as <code>min(100, 100 × (recTot + recFat) / 6)</code>.
                 </p>
               </div>
-              <div className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <p className="font-bold text-[#141A23]">2. Saturation Congestion Hubs</p>
+              <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                <p className="font-bold text-[#141A23]">3. Weighting Formula &amp; Score</p>
+                <p className="mt-1 font-mono-num text-[11px]">
+                  Score = (wF·F_norm + wT·T_norm + wR·R_norm + wS·S_norm) / (wF + wT + wR + wS)
+                </p>
+                <p className="mt-1">If all weights are set to 0, score safely returns 0.</p>
+              </div>
+              <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                <p className="font-bold text-[#141A23]">4. Ranking Logic &amp; Tiers</p>
                 <p className="mt-1">
-                  <strong>Targets:</strong> Sony World Jct, Sarjapur Rd, Anil Kumble Circle, Trinity Circle, CMH Rd, 100ft Rd.
-                  <br />
-                  <strong>KPI:</strong> % of days below 100 cap, mean speed (+km/h), and hourly peak delay once hourly feeds are added.
+                  Sorted descending by <code>Score</code> with alphabetical tie-break on station name. <strong>Tier 1 (Critical)</strong>: Rank ≤ 8 or Score ≥ 65; <strong>Tier 2 (High)</strong>: Rank ≤ 18 or Score ≥ 45; <strong>Tier 3</strong>: Monitor.
                 </p>
               </div>
-              <div className="rounded border border-[#E6E9EE] bg-[#F8F9FB] p-3">
-                <p className="font-bold text-[#141A23]">3. Automated Compliance Loops</p>
+              <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                <p className="font-bold text-[#141A23]">5. Missing-Value Handling</p>
                 <p className="mt-1">
-                  <strong>Targets:</strong> Helmetless riding (31.61 L cases in 2025), Wrong parking (11.16 L), Signal jumping (6.62 L).
-                  <br />
-                  <strong>KPI:</strong> Pair ANPR challan counts with independent roadside observational compliance audits.
+                  Unreported <code>people_killed</code> and <code>people_injured</code> (NULL in 2024–25) are excluded from scoring so missing columns never bias rankings.
+                </p>
+              </div>
+              <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                <p className="font-bold text-[#141A23]">6. Default Weight Selection (40/25/20/15)</p>
+                <p className="mt-1">
+                  Allocates 55% combined weight to severity (40 fatal count + 15 fatal share) and 45% to volume/persistence (25 total + 20 recurrence).
                 </p>
               </div>
             </div>
           </ChartCard>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <ChartCard
+              title="Correlation vs Causation &amp; Data Limitations"
+              subtitle="Analytical safeguards maintained across the project"
+              actionTone="amber"
+              actionPoint="Never claim a causal link from observational traffic correlations without controlled before/after evaluation."
+            >
+              <ul className="space-y-2.5 text-xs leading-relaxed text-[#334155]">
+                <li className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <strong>Station Coverage Drift (2018–2025):</strong> Reporting stations expanded from 44 (2018–22) to 48 (2023), 50 (2024), and 53 (2025).
+                </li>
+                <li className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <strong>Fatal Crashes vs People Killed:</strong> Kept strictly distinct; 2024–2025 station files omit deaths/injuries.
+                </li>
+                <li className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <strong>Enforcement ≠ True Violation Rate:</strong> Challan counts reflect camera coverage and enforcement drives.
+                </li>
+                <li className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <strong>Congestion Capping &amp; Partial 2024:</strong> 43.5% of rows hit 100 index and 58.5% hit 1.5 TTI; 2024 ends Aug 9.
+                </li>
+              </ul>
+            </ChartCard>
+
+            <ChartCard
+              title="Before-vs-After Impact Evaluation Framework"
+              subtitle="Measurable outcomes for validating interventions"
+              actionTone="green"
+              actionPoint="Compare treated locations against untreated control corridors over at least two full quarters."
+            >
+              <div className="space-y-2.5 text-xs leading-relaxed text-[#334155]">
+                <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <p className="font-bold text-[#141A23]">1. Outer-Corridor High-Severity Stations</p>
+                  <p className="mt-1">
+                    <strong>KPI:</strong> Quarterly fatal crash share (%) and fatal crash counts vs 2023–25 baseline and untreated zone peers.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <p className="font-bold text-[#141A23]">2. Historically Saturated Corridors</p>
+                  <p className="mt-1">
+                    <strong>KPI:</strong> Uncapped hourly travel time, mean speed (+km/h), and share of days below ceiling saturation.
+                  </p>
+                </div>
+                <div className="rounded-lg border border-[#E6E9EE] bg-[#F8F9FB] p-3">
+                  <p className="font-bold text-[#141A23]">3. Compliance Programs (Helmet / Parking)</p>
+                  <p className="mt-1">
+                    <strong>KPI:</strong> Independent roadside compliance sampling alongside ANPR detection rates.
+                  </p>
+                </div>
+              </div>
+            </ChartCard>
+          </div>
         </div>
       )}
     </div>
