@@ -5,7 +5,7 @@ import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "Bengaluru_SQL_Project_Step6" / "data"
+DATA_DIR = ROOT / "Bengaluru_SQL_Analysis" / "data"
 OUT_PATH = ROOT / "dashboard" / "src" / "data" / "trafficData.json"
 OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 

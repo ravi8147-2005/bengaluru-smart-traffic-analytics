@@ -5,9 +5,9 @@ This package contains SQL scripts and CSV extracts prepared from the uploaded, c
 ## Setup
 1. Install PostgreSQL and open pgAdmin (Query Tool) or psql.
 2. Create a database called `bengaluru_traffic` (once).
-3. Run `01_create_tables.sql` inside that database.
-4. In **psql**, edit the path in `02_import_psql.sql` to your unzipped package folder, then run it with `\i /path/to/02_import_psql.sql`. `\copy` is a psql command, not a pgAdmin Query Tool SQL statement. On Windows use forward slashes in file paths.
-5. Run `03_analysis_queries.sql` in pgAdmin Query Tool or psql.
+3. Run `sql/01_create_tables.sql` inside that database.
+4. In **psql**, edit the path in `sql/02_import_psql.sql` to your local `Bengaluru_SQL_Analysis` folder, then run it with `\i /path/to/sql/02_import_psql.sql`. `\copy` is a psql command, not a pgAdmin Query Tool SQL statement. On Windows use forward slashes in file paths.
+5. Run `sql/03_analysis_queries.sql` in pgAdmin Query Tool or psql.
 
 ## Expected row counts
 - `crashes`: 371

@@ -41,9 +41,9 @@ Without structured data cleaning, cross-year auditing, and transparent prioritis
 
 | Layer | Technologies Confirmed in Repository |
 | --- | --- |
-| **Data Cleaning & QA** | Python 3, Microsoft Excel workbooks (`Bengaluru_SQL_Project_Step6/data/*.xlsx`) |
-| **Data Analysis** | Python (`build_data.py`), SQL exploratory & analytical queries (`SQL_EDA_ANALYSIS.sql`, `03_analysis_queries.sql`) |
-| **Database Schema & Scripts** | PostgreSQL DDL & `\copy` ingestion scripts (`01_create_tables.sql`, `02_import_psql.sql`) |
+| **Data Cleaning & QA** | Python 3, Microsoft Excel workbooks (`Bengaluru_SQL_Analysis/data/*.xlsx`) |
+| **Data Analysis** | Python (`build_data.py`), SQL exploratory & analytical queries (`Bengaluru_SQL_Analysis/sql/SQL_EDA_ANALYSIS.sql`, `03_analysis_queries.sql`) |
+| **Database Schema & Scripts** | PostgreSQL DDL & `\copy` ingestion scripts (`Bengaluru_SQL_Analysis/sql/01_create_tables.sql`, `02_import_psql.sql`) |
 | **Frontend Application** | React 18 (lazy-loaded route chunks), Vite 6, Tailwind CSS v4, Lucide React icons |
 | **Interactive Charts** | Recharts (composed, bar, area, line, and scatter quadrant charts) |
 | **Geospatial Mapping** | Leaflet + OpenStreetMap street tiles (clean muted mode & streets toggle) |
@@ -71,7 +71,7 @@ Without structured data cleaning, cross-year auditing, and transparent prioritis
 
 ### 6. Data Cleaning and Preparation
 
-All transformations are traceable in `Bengaluru_SQL_Project_Step6/` and `dashboard/scripts/build_data.py`:
+All transformations are traceable in `Bengaluru_SQL_Analysis/` (`data/` and `sql/`) and `dashboard/scripts/build_data.py`:
 
 1. **Subtotal & Total Row Removal:** Excluded aggregate/subtotal rows from station-level crash extracts and excluded the source drink-and-drive total row (whose 2016 total differed from the sum of monthly rows by 100 cases).
 2. **Missing-Value Preservation:** Kept missing cells as SQL `NULL` (rendered as `Missing (NULL)` in the dashboard rather than `0`) across unrecorded offence categories, 2018 Mar–Dec drink-and-drive months, and 2024–2025 `people_killed` / `people_injured` fields.
@@ -152,20 +152,41 @@ To maintain analytical discipline, the dashboard separates **verified observatio
 
 ---
 
-### 12. Project Architecture
+### 12. Project Architecture & Repository Structure
 
 ```text
 Raw Sources (DataSets/ & BTP/OpenCity CSVs)
   ↓
 Data Cleaning & QA Auditing (Excel Workbooks + Excluded Subtotals & NULL Preservation)
   ↓
-PostgreSQL Schema & Exploratory SQL (01_create_tables.sql, 03_analysis_queries.sql)
+PostgreSQL Schema & Exploratory SQL (Bengaluru_SQL_Analysis/sql/)
   ↓
 Deterministic JSON Pipeline (dashboard/scripts/build_data.py → trafficData.json)
   ↓
 React + Vite Interactive Dashboard (9 Code-Split Views, Recharts, Leaflet + OSM)
   ↓
 Priority Scoring, Illustrative Scenarios & Evidence-Based Action Matrix
+```
+
+```text
+bengaluru-smart-traffic-analytics/
+├── README.md
+├── Problem Statement.txt
+├── Bengaluru_SQL_Analysis/
+│   ├── data/                  # Cleaned CSVs & QA Excel workbooks
+│   ├── sql/                   # PostgreSQL schema, import & EDA SQL scripts
+│   └── README.md
+├── dashboard/
+│   ├── public/                # Static Bengaluru civic & corridor images
+│   ├── scripts/               # build_data.py CSV-to-JSON pipeline
+│   ├── src/                   # React views, Leaflet map, charts & analytics utils
+│   ├── package.json
+│   ├── vite.config.js
+│   └── vercel.json
+├── DataSets/                  # Raw source CSV extracts
+├── docs/
+│   └── screenshots/           # Live dashboard PNG screenshots
+└── .gitignore
 ```
 
 ---
