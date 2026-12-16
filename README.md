@@ -1,126 +1,195 @@
 # Bengaluru Smart Traffic Analytics
 
-An end-to-end **Data Analytics & Decision-Support Portfolio Project** transforming multi-source Bengaluru road-crash, traffic-violation, enforcement, and historical congestion datasets into an interactive React + Vite web dashboard.
+An end-to-end **Data Analytics, Geospatial Visualisation, and Decision-Support Dashboard** analysing Bengaluru's historical road crashes, traffic violations, enforcement records, and road-level congestion trends to identify recurring problem areas, structure site-level investigations, and define measurable evaluation KPIs.
 
-**Workflow:** `Python → PostgreSQL SQL → Data Analysis → Visualization → Decision Support → Evidence-Based Recommendations`
-
-> **Independent Project Disclaimer:** This website is an independent data-analytics and decision-support prototype created for portfolio and analytical demonstration purposes. It is **not** an officially endorsed government system, certified safety forecast, or real-time traffic feed.
-
----
-
-## Problem Statement
-
-Bengaluru experiences persistent traffic congestion, corridor bottlenecks, and road-safety challenges across diverse arterial corridors and police jurisdictions. Without systematic cleaning and analysis across crash, violation, enforcement, and mobility datasets, it is difficult to distinguish recurring structural hotspots from one-year fluctuations, identify priority locations for site-level investigation, and define measurable before-vs-after evaluation metrics.
-
-## Project Objectives
-
-1. **Identify Hotspots & Trends:** Quantify annual and recurring high-crash police stations (2018–2025) while accounting for reporting-station coverage changes.
-2. **Audit Enforcement & Violations:** Analyze recorded offence categories (2018–2025), 15-year automation shifts (2011–2025), and seasonal drink-and-drive records (2016–2018).
-3. **Evaluate Historical Congestion:** Profile 8 Bengaluru areas and 16 monitored roads (Jan 2022–Aug 9, 2024), explicitly surfacing ceiling-cap saturation (`congestion_level = 100` and `travel_time_index = 1.5`).
-4. **Support Prioritized Decisions:** Provide transparent, adjustable multi-criteria weighting models, illustrative target scenarios, and traceable action matrices with measurable evaluation KPIs.
-5. **Maintain Analytical Rigor:** Separate correlation from causation, preserve `NULL` values instead of replacing them with zero, and avoid invalid spatial joins across incompatible geographies.
+- **Live Dashboard:** [https://bengaluru-smart-traffic-analytics.vercel.app/](https://bengaluru-smart-traffic-analytics.vercel.app/)
+- **GitHub Repository:** [https://github.com/ravi8147-2005/bengaluru-smart-traffic-analytics](https://github.com/ravi8147-2005/bengaluru-smart-traffic-analytics)
 
 ---
 
-## Technologies Used
+### 1. Project Overview
 
-- **Data Auditing & Preprocessing:** Python 3, Microsoft Excel QA workbooks
-- **Relational Modeling & EDA:** PostgreSQL (`traffic.*` schema, SQL window functions & reconciliation checks)
-- **Frontend Application:** React 18 (lazy-loaded route chunks), Vite 6, Tailwind CSS v4
-- **Data Visualization & GIS:** Recharts, Leaflet + OpenStreetMap street tiles, Lucide React icons
-- **Deployment Target:** Vercel (static Vite build with SPA rewrite configuration)
+Bengaluru faces persistent traffic congestion, arterial bottlenecks, and road-safety challenges across expanding urban and peri-urban road corridors. Traffic severity and enforcement intensity vary substantially across police jurisdictions, years, and corridors.
+
+**Bengaluru Smart Traffic Analytics** brings together cleaned historical road-crash extracts (2018–2025), traffic-violation records (2018–2025), enforcement and fine collections (2011–2025), and a historical corridor congestion dataset (January 2022–August 9, 2024) into a nine-section interactive web application built with React, Vite, Recharts, and Leaflet.
+
+> **Independent Prototype Disclaimer:** This project is an independent data-analytics and decision-support prototype created for analytical and portfolio demonstration purposes. It is **not** an official government platform, does **not** display live traffic or real-time enforcement feeds, and does **not** constitute an officially endorsed safety forecast.
 
 ---
 
-## Dataset Descriptions & Sources
+### 2. Problem Statement
 
-| Dataset | Classification | Period | Coverage & Granularity | Records | Key Notes |
+> *"How can historical traffic, crash, violation and enforcement data help identify and prioritise Bengaluru's road-safety and congestion problems?"*
+
+Without structured data cleaning, cross-year auditing, and transparent prioritisation, decision-makers cannot reliably separate persistent structural hotspots from single-year fluctuations, isolate fatal-crash severity from raw collision volume, or track whether interventions improve outcomes over time.
+
+---
+
+### 3. Project Objectives
+
+- Analyse historical road-crash trends across Bengaluru while explicitly tracking changes in reporting police-station coverage (`44 → 48 → 50 → 53` stations).
+- Compare total, fatal, and non-fatal crash counts at zone and police-station levels, keeping fatal crash incidents distinct from person-level fatalities.
+- Identify recurring high-crash and high-fatal police stations across 2023–2025 using deterministic Top-10 ranking rules.
+- Examine recorded traffic-violation categories (2018–2025) and monthly drink-and-drive records (2016–2018) while preserving missing categories as `NULL`.
+- Compare historical congestion, average speed, Travel Time Index (TTI), and ceiling-capped observations across 8 Bengaluru areas and 16 monitored roads (January 2022–August 9, 2024).
+- Track 15-year (2011–2025) automated vs. manual enforcement trends and fine collections without equating enforcement output with safer roads.
+- Provide transparent, adjustable multi-criteria prioritisation models, illustrative scenario planning, and evidence-based investigation recommendations.
+
+---
+
+### 4. Technology Stack
+
+| Layer | Technologies Confirmed in Repository |
+| --- | --- |
+| **Data Cleaning & QA** | Python 3, Microsoft Excel workbooks (`Bengaluru_SQL_Project_Step6/data/*.xlsx`) |
+| **Data Analysis** | Python (`build_data.py`), SQL exploratory & analytical queries (`SQL_EDA_ANALYSIS.sql`, `03_analysis_queries.sql`) |
+| **Database Schema & Scripts** | PostgreSQL DDL & `\copy` ingestion scripts (`01_create_tables.sql`, `02_import_psql.sql`) |
+| **Frontend Application** | React 18 (lazy-loaded route chunks), Vite 6, Tailwind CSS v4, Lucide React icons |
+| **Interactive Charts** | Recharts (composed, bar, area, line, and scatter quadrant charts) |
+| **Geospatial Mapping** | Leaflet + OpenStreetMap street tiles (clean muted mode & streets toggle) |
+| **Deployment** | Vercel (`dashboard/vercel.json` with Vite SPA rewrite configuration) |
+| **Version Control** | Git & GitHub (`main`, `feat/audit-and-polish`, `master` branches) |
+
+---
+
+### 5. Datasets
+
+| Dataset | Provider / Origin | Period | Geographic Coverage & Granularity | Records | Key Limitations |
 | --- | --- | --- | --- | --- | --- |
-| `crashes.csv` | Official Source Extract (Cleaned) | 2018 – 2025 | Bengaluru Traffic Police stations (44 in 2018–22; 48 in 2023; 50 in 2024; 53 in 2025) | 371 station-years | `fatal_crashes` kept distinct from `people_killed` (`NULL` in 2024–25) |
-| `offences.csv` & `offence_totals.csv` | Official Source Extract (Cleaned) | 2018 – 2025 | Citywide, 40 offence categories × 8 years | 320 + 8 totals | Missing cells kept as SQL `NULL`; 2025 total = `6,988,400` |
-| `enforcement.csv` | Official Source Extract (Cleaned) | 2011 – 2025 | Citywide annual totals | 15 annual rows | Includes M.V. Act, K.P. Act & Automation totals (`6,989,380` in 2025) |
-| `drink_drive.csv` | Official Source Extract (Cleaned) | Jan 2016 – Feb 2018 | Citywide monthly cases | 12 monthly rows | 2018 populated for Jan–Feb only (`Mar–Dec` `NULL`) |
-| `congestion.csv` | Third-Party Dataset (*Bangalore Traffic Pulse*) | Jan 1, 2022 – Aug 9, 2024 | 8 areas, 16 monitored roads (daily) | 8,936 observations | Historical only (not live); no time-of-day field; high cap rates |
-| Historical CMP 2020 | Historical Planning Report | 2020 Reference | Citywide summary | Excluded (0 loaded) | Excluded pending manual extraction QA |
+| **Bengaluru Road Crashes** (`crashes.csv`) | Official source extracts (Bengaluru Traffic Police / OpenCity) | 2018–2025 | Police-station × Year (`44` stations in 2018–22; `48` in 2023; `50` in 2024; `53` in 2025) | 371 rows | Station coverage & boundaries shift; no vehicle-km exposure denominator; `people_killed` & `people_injured` are `NULL` in 2024–25; map plots approximate station references |
+| **Bengaluru Traffic Violations** (`offences.csv`, `offence_totals.csv`, `drink_drive.csv`) | Official source extracts (Bengaluru Traffic Police / OpenCity) | 2018–2025 (Offences); Jan 2016–Feb 2018 (DUI) | Citywide × Offence Category × Year (`40` categories) / Monthly DUI | 320 + 8 totals + 12 DUI rows | Measures detection/enforcement bookings, not true violation prevalence; 13 categories `NULL` in 2023 & 2025; 2018 DUI covers Jan–Feb only |
+| **Traffic Enforcement and Fines** (`enforcement.csv`) | Official source extracts (Bengaluru Traffic Police / OpenCity) | 2011–2025 | Citywide annual totals (M.V. Act, K.P. Act, Automation) | 15 annual rows | Includes `980` K.P. Act cases in 2025 absent from `offence_totals.csv`; revenue reflects fine structure/recovery drives, not road safety |
+| **Bengaluru Traffic Pulse** (`congestion.csv`) | Third-party dataset (`Banglore_traffic_Dataset.csv` via Kaggle) | Jan 1, 2022 – Aug 9, 2024 | 8 Bengaluru areas, 16 monitored roads/intersections (daily) | 8,936 observations | Historical only (not live); no time-of-day field; `43.5%` at `congestion_level = 100` & `58.5%` at `TTI = 1.5` indicate probable capping; volume units unverified; `incident_reports` ≠ police crashes |
+| **Bengaluru Comprehensive Mobility Plan (CMP) 2020** | Historical planning report reference | 2020 | Citywide planning reference | Excluded (0 loaded) | Documented in SQL project README as intentionally excluded until manual extraction QA is completed; not used in dashboard calculations |
 
-Raw source CSVs reside in `DataSets/`, cleaned extracts and SQL scripts reside in `Bengaluru_SQL_Project_Step6/`, and the pre-built static JSON bundle consumed by the React app is `dashboard/src/data/trafficData.json`.
-
----
-
-## Data Cleaning & Preprocessing
-
-- Excluded aggregate/subtotal rows from `crashes.csv` and `drink_drive.csv` (the source 2016 drink-and-drive total row differed from the monthly sum by 100 cases and was excluded).
-- Preserved missing values as SQL `NULL` (such as 13 unrecorded offence categories in 2023 and 2025, and unreported `people_killed` / `people_injured` in 2024–2025 crash files).
-- Kept `Chickpet` (2023–2024) and `Sheshadripuram/Chickpet` (2025) distinct rather than assuming boundary equivalence.
-- Verified annual offence sums against reported totals (`offence_totals.csv`) and documented the `980`-case K.P. Act difference between 2025 offence category totals (`6,988,400`) and the enforcement ledger (`6,989,380`).
-- Flagged ceiling-capped congestion observations (`3,884` rows at `congestion_level = 100`; `5,226` rows at `travel_time_index = 1.5`).
+**Source References:**
+- Official portal reference: [Bengaluru Traffic Police (`btp.gov.in`)](https://btp.gov.in/) *(automated check timed out from build environment; project uses local CSV extracts in `DataSets/`)*
+- Civic open-data portal reference: [OpenCity India (`data.opencity.in`)](https://data.opencity.in/) *(returned HTTP 403 to automated requests; project uses local CSV extracts in `DataSets/`)*
+- Third-party congestion host: [Kaggle (`kaggle.com`)](https://www.kaggle.com/) *(HTTP 200 verified)*
 
 ---
 
-## SQL & Python Analytical Workflow
+### 6. Data Cleaning and Preparation
 
-1. **PostgreSQL Schema & Import (`Bengaluru_SQL_Project_Step6/`):**
-   - `01_create_tables.sql` creates the `traffic` schema and normalized tables.
-   - `02_import_psql.sql` documents `\copy` ingestion from cleaned CSVs.
-   - `03_analysis_queries.sql` and `data/SQL_EDA_ANALYSIS.sql` compute annual totals, `ROW_NUMBER()` Top-10 recurring rankings (2023–2025), category share percentages, and descriptive area/road congestion metrics without cross-joining police stations to congestion areas.
-2. **Deterministic Web Pipeline (`dashboard/scripts/build_data.py`):**
-   - Reads the 6 cleaned CSVs directly and generates `dashboard/src/data/trafficData.json` (`~232 KB`) so the React frontend runs as a fast static app with zero dependency on local Windows paths or a live PostgreSQL instance.
+All transformations are traceable in `Bengaluru_SQL_Project_Step6/` and `dashboard/scripts/build_data.py`:
 
----
-
-## Nine Dashboard Sections
-
-1. **01 — Overview:** Executive KPIs, Bengaluru civic banner, station reference map, 2018–2025 crash trend, top offences, enforcement snapshot, and historical congestion summary.
-2. **02 — Traffic & Safety Map:** Dual-layer Leaflet + OpenStreetMap GIS explorer with approximate station and historical corridor pins, clustering, reset controls, and 5-part structured location briefings.
-3. **03 — Road Safety:** Zone comparison, crash-volume vs fatal-share quadrant, 2023–2025 recurring Top-10 hotspots, and searchable station registry.
-4. **04 — Violations:** Behavioural group breakdown, multi-year trends (2018–2025), 2016–2018 drink-and-drive seasonality, and 40-category ledger preserving `Missing (NULL)`.
-5. **05 — Congestion:** Historical Jan 2022–Aug 9, 2024 area/road rankings, monthly speed vs congestion trends, congestion vs speed scatter, and ceiling-cap audit.
-6. **06 — Enforcement:** 15-year (2011–2025) automated vs manual policing shift, ₹/Lakh/Crore fine collections, and annual ledger.
-7. **07 — Govt Action Plan:** Interactive station and corridor priority weighting sliders, transparent scoring methodology, illustrative scenario estimator, CSV export, and print brief.
-8. **08 — Executive Insights:** Five verified key findings, interactive Priority Action Matrix with `Explore Supporting Analysis →` drilldowns, and automated executive summary.
-9. **09 — Sources & Methods:** Full dataset metadata, provenance classification, verification status, data limitations, and project technology overview.
+1. **Subtotal & Total Row Removal:** Excluded aggregate/subtotal rows from station-level crash extracts and excluded the source drink-and-drive total row (whose 2016 total differed from the sum of monthly rows by 100 cases).
+2. **Missing-Value Preservation:** Kept missing cells as SQL `NULL` (rendered as `Missing (NULL)` in the dashboard rather than `0`) across unrecorded offence categories, 2018 Mar–Dec drink-and-drive months, and 2024–2025 `people_killed` / `people_injured` fields.
+3. **Station-Name & Boundary Audit:** Verified exact spelling consistency across 2023–2025 for Top-10 repeaters (`K R Puram`, `Yalahanka`, `Kengeri`, `Kamakshipalya`, `Electronic City`, `Int. Aiport`, `Chikkajala`, `Whitefield`, `Peenya`, `Hebbala`), while keeping `Chickpet` (2023–2024) and `Sheshadripuram/Chickpet` (2025) distinct rather than assuming boundary equivalence.
+4. **Cross-Table Reconciliation:** Checked annual offence sums against `offence_totals.csv` (`0` discrepancy across 2018–2025) and documented why 2025 `offence_totals.csv` (`6,988,400` = M.V. Act + Automation) differs from `enforcement.csv` (`6,989,380`) by `980` K.P. Act cases present in the raw enforcement extract.
+5. **Congestion Quality Checks:** Verified unique `(obs_date, area, road)` keys (`0` duplicates), quantified ceiling-capped readings (`3,884` at `100`; `5,226` at `1.5` TTI), and prohibited spatial joins between police-station crash zones and congestion road names.
+6. **Deterministic Bundle Generation:** `dashboard/scripts/build_data.py` compiles the 6 cleaned CSVs directly into `dashboard/src/data/trafficData.json` with no fabricated coordinates (`None` fallback for unmapped stations).
 
 ---
 
-## Key Findings (Verified from Cleaned Datasets)
+### 7. Dashboard Features
 
-- **Crash Totals & Coverage:** In **2025** (`53` stations), Bengaluru recorded **4,890** crashes (**807** fatal, **4,083** non-fatal, **16.50%** fatal share) compared to **4,800** crashes (**852** fatal) across `50` stations in **2024**.
-- **Recurring Hotspots (2023–2025):** Five stations appeared in the Top 10 for total crashes across all 3 years: **K R Puram (762)**, **Yalahanka (735)**, **Kengeri (656)**, **Kamakshipalya (578)**, and **Electronic City (552)**.
-- **Historical Congestion (Jan 2022–Aug 2024):** **Koramangala** (`93.99` avg index, `75.5%` at cap) and **M.G. Road** (`90.58`, `63.3%` at cap) recorded the highest dataset averages, led by **Sony World Junction** (`94.13`, `35.98 km/h`).
-- **Recorded Violations (2025):** Of **6,988,400** recorded cases, **Rider + Pillion without Helmet** totaled **3,161,183** (`45.23%`), followed by **Wrong Parking** (`1,116,278`).
-- **Enforcement Shift (2011–2025):** Automated enforcement grew from **4.7%** (2011) to **87.8%** (2025, peaking at **97.2%** in 2023). In 2025, **6,989,380** total cases yielded **₹258.17 Cr** (`₹369.37`/case).
-
----
-
-## Screenshots
-
-Initial design concept mockups included in the repository root:
-
-- `dashboard image 1.png`
-- `dashboard image 2.png`
-
-*(After deploying or running locally, you can capture and add live production screenshots of the 9-page React dashboard here.)*
+1. **01 — Overview:** Executive KPIs (`2025` default with YoY deltas and station-coverage alerts), Bengaluru civic banner, station reference map, 2018–2025 crash trend, top offences, enforcement snapshot, and historical congestion ranking.
+2. **02 — Traffic & Safety Map:** Dual-layer Leaflet + OpenStreetMap GIS explorer separating approximate police-station circles from historical congestion-corridor diamonds, with clustering (`Clustered` / `All Pins`), zoom/reset controls, and 5-part structured site briefings.
+3. **03 — Road Safety:** Zone-level fatal vs. non-fatal comparison, crash-volume vs. fatal-share scatter quadrant, 2023–2025 recurring Top-10 analysis, and searchable 53-station crash registry.
+4. **04 — Violations:** Behavioural group filter, category share bars, 2018–2025 group trajectories, 2016–2018 drink-and-drive seasonality, and 40-category ledger explicitly displaying `Missing (NULL)`.
+5. **05 — Congestion:** Historical (Jan 2022–Aug 9, 2024) controls by year, 8 areas, and weekday/weekend; area ranking, monthly speed vs. congestion trend, congestion vs. speed scatter, and ceiling-cap audit table.
+6. **06 — Enforcement:** 15-year (2011–2025) automated vs. manual bookings trend, ₹/Lakh/Crore fine collections, average fine per case, and non-causal interpretation notes.
+7. **07 — Government Action Plan:** Interactive station and corridor priority weighting sliders, presets (`Fatal Focus`, `Balanced`, `Volume`), transparent scoring methodology, illustrative scenario estimator, CSV export, and print brief.
+8. **08 — Executive Insights:** Five verified key findings, interactive Priority Action Matrix, `Explore Supporting Analysis →` cross-view filter jumps, and an automated 5-part executive summary.
+9. **09 — Sources & Methods:** Complete dataset provenance table, verification audit, limitations ledger, and project stack overview.
 
 ---
 
-## Installation & Local Setup
+### 8. Key Analytical Findings
+
+- **2025 Road Crashes (`53` stations):** `4,890` total crashes, `807` fatal crashes, `4,083` non-fatal crashes, and a `16.50%` fatal crash share (compared to `4,800` total and `852` fatal crashes across `50` stations in `2024`; coverage expansion affects cross-year totals). *Note: Fatal crash counts measure incidents, not the number of people killed.*
+- **2025 Top Police Stations:** `K R Puram` recorded `267` total crashes (`34` fatal), `Yalahanka` recorded `257` total crashes and the highest fatal crash count (`54` fatal, `21.01%`), and `Chikkajala` recorded `214` total crashes (`48` fatal, `22.43%`).
+- **Recurring High-Crash Stations (2023–2025):** Five stations appeared in the Top 10 for total crashes across all 3 years: **K R Puram (`762`)**, **Yalahanka (`735`)**, **Kengeri (`656`)**, **Kamakshipalya (`578`)**, and **Electronic City (`552`)**. Seven stations appeared in the Top 10 for fatal crashes across all 3 years (`Yalahanka`, `Int. Aiport`, `Electronic City`, `Chikkajala`, `Kengeri`, `Whitefield`, `K R Puram`). *Raw station counts are not exposure-adjusted crash-risk rates.*
+- **Traffic Violations (2025):** Recorded offences totalled `6,988,400`, led by `Rider- without Helmet` (`2,033,259`) and `Pillion Rider- without Helmet` (`1,127,924` — combined `3,161,183` or `45.23%`), followed by `Wrong parking` (`1,116,278`). These figures reflect enforcement and detection activity rather than measured driver behaviour rates.
+- **Historical Congestion (Jan 2022–Aug 9, 2024):** Across `8,936` records (mean index `80.82`, mean speed `39.45 km/h`, mean TTI `1.38x`), **Koramangala** (`93.99` index, `75.5%` at cap) and **M.G. Road** (`90.58`, `63.3%` at cap) showed the highest dataset averages, led at road level by **Sony World Junction** (`94.13`, `77.0%` at cap).
+- **Enforcement & Fines (2011–2025):** Automated enforcement expanded from `4.7%` (`164,592` of `3,475,474`) in 2011 to `87.8%` (`6,138,868` of `6,989,380`) in 2025 (peaking at `97.2%` in 2023). Fine collections reached `₹258.17 Cr` (`₹2,58,16,69,480`, `₹369.37`/case) in 2025 vs. `₹84.91 Cr` (`₹102.42`/case) in 2024.
+
+---
+
+### 9. Interactive Dashboard Screenshots
+
+All screenshots below were captured directly from the live deployed Vercel application at `1440×900`.
+
+| **01 — Overview** | **02 — Traffic & Safety Map** |
+| :---: | :---: |
+| ![Overview Dashboard](docs/screenshots/overview.png) | ![Traffic and Safety Map](docs/screenshots/traffic-safety-map.png) |
+| **03 — Road Safety** | **05 — Congestion (Historical 2022–2024)** |
+| ![Road Safety Analysis](docs/screenshots/road-safety.png) | ![Historical Congestion](docs/screenshots/congestion.png) |
+| **07 — Government Action Plan** | **08 — Executive Insights** |
+| ![Government Action Plan](docs/screenshots/government-action-plan.png) | ![Executive Insights](docs/screenshots/executive-insights.png) |
+
+---
+
+### 10. Prioritisation Methodology
+
+Priority rankings in **07 — Government Action Plan** are **relative screening indicators** based on observed dataset metrics — not scientifically validated predictions of future crashes.
+
+- **Police Station Input Variables:**
+  - `F` = Fatal crashes in selected year
+  - `T` = Total crashes in selected year
+  - `R` = Combined Top-10 appearances in 2023–2025 (`Total` + `Fatal`, capped at `6`)
+  - `S` = Fatal crash share (`100 × Fatal / Total`)
+- **Min-Max Normalisation (`0–100`):** Each variable is scaled relative to the active slice maximum (`X_norm = 100 × X / max(X)`), with recurrence scaled as `min(100, 100 × (recTotal + recFatal) / 6)` and zero-denominator guards.
+- **Weighted Score Formula:**
+  `Score = (wF·F_norm + wT·T_norm + wR·R_norm + wS·S_norm) / (wF + wT + wR + wS)`
+  Default balanced weights: `40 / 25 / 20 / 15` (presets: `Fatal Focus` `50/15/15/20`, `Volume` `20/45/25/10`; zero-sum weights safely return `0`).
+- **Priority Tiers:** Sorted descending by score with alphabetical tie-break. **Tier 1 (Critical):** Rank `≤ 8` or Score `≥ 65`; **Tier 2 (High):** Rank `≤ 18` or Score `≥ 45`; **Tier 3:** Monitor.
+- **Corridor Prioritisation (Independent):** Scores the 16 historical congestion roads using Avg Congestion, Speed Deficit, Incident Reports, and Cap Saturation % (`35 / 25 / 20 / 20` defaults) without joining to police stations.
+- **Scenario Estimator Assumptions:** Scales user-selected reduction percentages across Tier-1 or recurring stations to show *Estimated fatal crashes prevented*, *Estimated non-fatal crashes prevented*, and *Illustrative remaining fatal crashes* (clamped at `0`). Explicitly labelled as an illustrative scenario, not a causal forecast.
+- **Evaluation KPIs:** Quarterly fatal crashes and fatal share vs. 2023–2025 baseline and untreated zone peers; uncapped hourly corridor travel times and `% days below 100 cap`; independent roadside compliance sampling.
+
+---
+
+### 11. Recommendations
+
+To maintain analytical discipline, the dashboard separates **verified observations** from **hypotheses to investigate** and **candidate interventions**:
+
+- **Site-Level Safety Audits & FIR Geocoding:** Geocode exact collision coordinates inside Tier-1 recurring jurisdictions (`K R Puram`, `Yalahanka`, `Kengeri`, `Kamakshipalya`, `Electronic City`) to isolate specific blackspot stretches rather than treating entire station boundaries as hotspots.
+- **Speed Management & Pedestrian Audits:** Investigate high-fatal-share arterial jurisdictions (`Yalahanka`, `Chikkajala`, `Int. Aiport`, `Electronic City`) for speed differentials, nighttime lighting gaps, and unprotected pedestrian crossings before deploying speed-calming or refuge-island treatments.
+- **Junction Design & Curb Management:** Evaluate signal phase timing, turning-pocket geometry, and tow-away curb enforcement on high-volume urban conflict stations and historically saturated corridors (`Koramangala`, `M.G. Road`, `Indiranagar`).
+- **Telemetry Upgrades & Controlled Evaluation:** Replace ceiling-capped congestion indices with uncapped hourly speed sensors, collect AADT traffic-exposure counts, and evaluate interventions using before-vs-after comparisons against untreated control corridors.
+
+---
+
+### 12. Project Architecture
+
+```text
+Raw Sources (DataSets/ & BTP/OpenCity CSVs)
+  ↓
+Data Cleaning & QA Auditing (Excel Workbooks + Excluded Subtotals & NULL Preservation)
+  ↓
+PostgreSQL Schema & Exploratory SQL (01_create_tables.sql, 03_analysis_queries.sql)
+  ↓
+Deterministic JSON Pipeline (dashboard/scripts/build_data.py → trafficData.json)
+  ↓
+React + Vite Interactive Dashboard (9 Code-Split Views, Recharts, Leaflet + OSM)
+  ↓
+Priority Scoring, Illustrative Scenarios & Evidence-Based Action Matrix
+```
+
+---
+
+### 13. Installation and Local Setup
+
+Prerequisites: **Node.js** (v18+ recommended) and **npm** (plus **Python 3** only if rebuilding `trafficData.json` from CSVs).
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>/dashboard
+git clone https://github.com/ravi8147-2005/bengaluru-smart-traffic-analytics.git
+cd bengaluru-smart-traffic-analytics/dashboard
 
-# 2. Install dependencies
+# 2. Install frontend dependencies
 npm install
 
-# 3. Start local development server
+# 3. Start the local Vite development server
 npm run dev
 
-# 4. Build production bundle (outputs to dashboard/dist)
+# 4. Build the production bundle (outputs to dashboard/dist)
 npm run build
 ```
 
-Optional — regenerate `dashboard/src/data/trafficData.json` from the cleaned CSVs (requires Python 3):
+Optional — regenerate `dashboard/src/data/trafficData.json` from cleaned CSV extracts:
 
 ```bash
 cd dashboard
@@ -129,32 +198,39 @@ npm run build-data
 
 ---
 
-## Deployment Instructions (Vercel)
+### 14. Deployment
 
-This project includes a Vercel SPA rewrite configuration in `dashboard/vercel.json`.
+The frontend is deployed as a static Vite application on **Vercel** using [dashboard/vercel.json](dashboard/vercel.json) (`Root Directory: dashboard`, `Framework Preset: Vite`, `Build Command: npm run build`, `Output Directory: dist`, SPA rewrite `/(.*) -> /index.html`).
 
-### Option A: Vercel Dashboard (GitHub Integration)
-1. Push this repository to GitHub (`main` branch).
-2. Open **Vercel → Add New Project → Import Git Repository**.
-3. Set **Root Directory** to `dashboard`.
-4. Verify settings:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-5. Click **Deploy**.
-
-### Option B: Vercel CLI
-```bash
-cd dashboard
-npx vercel --prod
-```
+- **Live Production URL:** [https://bengaluru-smart-traffic-analytics.vercel.app/](https://bengaluru-smart-traffic-analytics.vercel.app/)
 
 ---
 
-## Data Limitations
+### 15. Limitations
 
-- **Coverage & Labels:** Crash station counts expanded from 44 (2018–2022) to 48 (2023), 50 (2024), and 53 (2025); raw counts are not per-vehicle risk rates because traffic exposure (AADT / vehicle-km) is unavailable.
-- **Unreported Deaths/Injuries:** Station-level `people_killed` and `people_injured` are `NULL` in 2024–2025 extracts; fatal crash counts measure incidents only.
-- **Approximate Map Coordinates:** Map pins represent approximate police-station or corridor reference coordinates, not exact collision GPS locations.
-- **Enforcement ≠ Behaviour:** Violation and fine figures measure detection/enforcement activity and statutory penalty structures rather than true violation prevalence or road-safety proof.
-- **Historical Congestion Only:** `congestion.csv` covers Jan 1, 2022 – Aug 9, 2024 only, lacks time-of-day timestamps, has unverified volume units, and exhibits probable ceiling capping (`100` index / `1.5` TTI).
+- **Historical, Not Real-Time:** Congestion data spans Jan 1, 2022 – Aug 9, 2024 only; no live traffic or live enforcement feed is connected.
+- **Changing Reporting Coverage:** Police stations expanded from `44` (2018–22) to `48` (2023), `50` (2024), and `53` (2025), affecting raw cross-year totals.
+- **Approximate Geographic References:** Station markers represent approximate jurisdictional centroids, not exact crash GPS coordinates.
+- **Incompatible Spatial & Temporal Granularity:** Crash, violation, enforcement, and congestion datasets cover different periods and geographic units and are not spatially joined.
+- **Missing Exposure Denominators:** Absence of vehicle-km / AADT volume prevents computing true per-vehicle crash-risk rates.
+- **Congestion Metric Quality:** High shares of `100` congestion index (`43.5%`) and `1.5` TTI (`58.5%`) suggest ceiling capping; `traffic_volume` units/intervals are unverified; no time-of-day column exists.
+- **Correlation ≠ Causation:** Observed associations between traffic metrics, enforcement counts, and crashes do not establish causal effects.
+- **Assumption-Driven Scenarios:** Action Plan reduction projections depend entirely on user-chosen target percentages.
+
+---
+
+### 16. Future Improvements
+
+- Integrate verified road-segment / GPS-geocoded crash microdata for sub-station blackspot isolation.
+- Incorporate AADT traffic-volume counts to compute exposure-adjusted crash and fatality rates.
+- Add hourly time-of-day speed and volume telemetry free from ceiling caps.
+- Complete manual QA on historical planning documents (such as CMP 2020) before integrating long-term baselines.
+- Add structured before-vs-after evaluation tracking as verifiable intervention dates become available.
+- Automate periodic dataset validation and JSON regeneration where reliable public APIs or structured releases exist.
+
+---
+
+### 17. Author
+
+- **GitHub:** [RAVI8147-2005 (`ravi8147-2005`)](https://github.com/ravi8147-2005)
+- **Repository:** [bengaluru-smart-traffic-analytics](https://github.com/ravi8147-2005/bengaluru-smart-traffic-analytics)
